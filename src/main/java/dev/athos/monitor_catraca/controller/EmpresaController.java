@@ -3,6 +3,7 @@ package dev.athos.monitor_catraca.controller;
 import dev.athos.monitor_catraca.dto.EmpresaResponseDTO;
 import dev.athos.monitor_catraca.model.Empresa;
 import dev.athos.monitor_catraca.repository.EmpresaRepository;
+import dev.athos.monitor_catraca.service.TransporteService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -16,22 +17,32 @@ import java.util.stream.Collectors;
 public class EmpresaController {
 
     private final EmpresaRepository empresaRepository;
+    private final TransporteService transporteService;
 
-    public EmpresaController(EmpresaRepository empresaRepository) {
+    public EmpresaController(EmpresaRepository empresaRepository, TransporteService transporteService) {
         this.empresaRepository = empresaRepository;
+        this.transporteService = transporteService;
     }
 
     @GetMapping
     public ResponseEntity<List<EmpresaResponseDTO>> listarTodas() {
         return ResponseEntity.ok(empresaRepository.findAll().stream()
-                .map(EmpresaResponseDTO::fromEntity)
+                .map(e -> EmpresaResponseDTO.fromEntityWithCounts(
+                        e,
+                        transporteService.contarAtivosPorEmpresa(e.getId()),
+                        transporteService.contarTotalPorEmpresa(e.getId())
+                ))
                 .collect(Collectors.toList()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<EmpresaResponseDTO> buscarPorId(@PathVariable Long id) {
         return empresaRepository.findById(id)
-                .map(EmpresaResponseDTO::fromEntity)
+                .map(e -> EmpresaResponseDTO.fromEntityWithCounts(
+                        e,
+                        transporteService.contarAtivosPorEmpresa(e.getId()),
+                        transporteService.contarTotalPorEmpresa(e.getId())
+                ))
                 .map(ResponseEntity::ok)
                 .orElse(ResponseEntity.notFound().build());
     }
@@ -44,7 +55,12 @@ public class EmpresaController {
         if (empresa.getCnpj() != null && empresaRepository.existsByCnpj(empresa.getCnpj())) {
             return ResponseEntity.badRequest().body(null);
         }
-        return ResponseEntity.ok(EmpresaResponseDTO.fromEntity(empresaRepository.save(empresa)));
+        Empresa salva = empresaRepository.save(empresa);
+        return ResponseEntity.ok(EmpresaResponseDTO.fromEntityWithCounts(
+                salva,
+                transporteService.contarAtivosPorEmpresa(salva.getId()),
+                transporteService.contarTotalPorEmpresa(salva.getId())
+        ));
     }
 
     @PutMapping("/{id}")
@@ -56,7 +72,12 @@ public class EmpresaController {
                     existing.setLimiteOnibusAtivos(empresa.getLimiteOnibusAtivos());
                     existing.setLimiteOnibusTotal(empresa.getLimiteOnibusTotal());
                     existing.setAtiva(empresa.getAtiva());
-                    return ResponseEntity.ok(EmpresaResponseDTO.fromEntity(empresaRepository.save(existing)));
+                    Empresa salva = empresaRepository.save(existing);
+                    return ResponseEntity.ok(EmpresaResponseDTO.fromEntityWithCounts(
+                            salva,
+                            transporteService.contarAtivosPorEmpresa(salva.getId()),
+                            transporteService.contarTotalPorEmpresa(salva.getId())
+                    ));
                 })
                 .orElse(ResponseEntity.notFound().build());
     }

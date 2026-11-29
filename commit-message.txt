@@ -1,0 +1,49 @@
+feat: back-end completo — do zero a frota rodando com simuladores, superlotação, reparos e rankings
+
+Cara, desde o último commit a coisa evoluiu **muito**. Resumindo o que rolou:
+
+**Banco & Migrações**
+- Renomeei a V1 pra seguir padrão Flyway (`V1__criar_tabela_onibus.sql`) — senão não roda
+- Criei a **V2** adicionando: empresas, paradas (15 por ônibus com lat/lng placeholders), histórico de danos por superlotação, status (`AGUARDANDO_INICIO`, `EM_OPERACAO`, `EM_REPARO`, `PARADO`, `MANUTENCAO`), contadores, limites por empresa (20 ativos / 100 total / 200 no programa)
+
+**Entidades & Regras de Negócio**
+- `Onibus` agora tem status, contador de danos, parada atual, média de passageiros/minuto, empresa, lista de paradas e histórico de danos
+- `Empresa` controla limites (20 ativos, 100 total por empresa, 200 no programa)
+- `Parada` com 15 registros por ônibus (Parada 1..15, lat/lng placeholders)
+- `HistoricoDanoSuperlotacao` registra quando atinge 2× capacidade: passageiros descem, ônibus vai pra `EM_REPARO`, contador incrementa
+
+**Serviço & Simuladores**
+- `TransporteService`: embarque/desembarque só em `EM_OPERACAO`, superlotação até 2× capacidade dispara dano + reparo automático + passageiros descem + volta pra primeira parada
+- `SimuladorSensorJob` com **4 schedulers**:
+  1. Inicialização escalonada: 1 ônibus a cada 5s, ordem aleatória, até todos subirem
+  2. Embarque a cada 5s (0-15 passageiros) — avança parada
+  3. Desembarque a cada 5s (desfasado 2.5s, 0-15) — avança parada  
+  4. Estatísticas a cada 1min: média móvel de passageiros/minuto
+
+**API & DTOs**
+- `OnibusController` + `EmpresaController` retornando **DTOs** (resolvem lazy loading)
+- `OnibusResponseDTO` com parada atual, status, contador de danos, média/min
+- Endpoints de ranking: por danos, passageiros/min, alfabético, ID, nº de paradas
+- Contadores por empresa (ativos/total/limites)
+
+**Banco**
+- Porta do PostgreSQL movida pra **5433** (evita conflito com pgAdmin local na 5432)
+- `docker compose down -v` + recriação limpa — Flyway rodou as 2 migrações redondinho
+
+**Testes**
+- 13 testes unitários passando (cobrem embarque, desembarque, superlotação, reparo, validações, status inválido)
+
+**Frontend** (estático em `src/main/resources/static/`)
+- Preparado pra consumir os DTOs, mas **ainda precisa atualizar** o `app.js` pra nova API
+
+Arquivos principais tocados:
+```
+M compose.yaml (porta 5433)
+M src/main/resources/application.yaml
+M src/main/java/.../MonitorCatracaApplication.java (package fix)
+D src/main/resources/db/migration/V1--criar_tabela_onibus.sql (renomeado)
+A V1__criar_tabela_onibus.sql + V2__adicionar_empresas_paradas_danos_e_status.sql
+A model/ (5 entidades), repository/ (4), service/, job/, controller/ (2), dto/ (2)
+A src/main/resources/static/ (frontend estático)
+A src/test/ (13 testes)
+```

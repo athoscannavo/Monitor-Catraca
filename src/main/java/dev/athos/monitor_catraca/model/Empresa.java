@@ -1,5 +1,6 @@
 package dev.athos.monitor_catraca.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -35,6 +36,7 @@ public class Empresa {
     private LocalDateTime updatedAt;
 
     @OneToMany(mappedBy = "empresa", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @JsonIgnore
     private List<Onibus> onibus = new ArrayList<>();
 
     public Empresa() {

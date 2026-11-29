@@ -43,8 +43,24 @@ public class EmpresaResponseDTO {
                 empresa.getAtiva(),
                 empresa.getCreatedAt(),
                 empresa.getUpdatedAt(),
-                empresa.getOnibusAtivosCount(),
-                empresa.getOnibusTotalCount()
+                null, // onibusAtivosCount - evitar lazy loading
+                null  // onibusTotalCount - evitar lazy loading
+        );
+    }
+
+    public static EmpresaResponseDTO fromEntityWithCounts(dev.athos.monitor_catraca.model.Empresa empresa,
+                                                            Long onibusAtivosCount, Long onibusTotalCount) {
+        return new EmpresaResponseDTO(
+                empresa.getId(),
+                empresa.getNome(),
+                empresa.getCnpj(),
+                empresa.getLimiteOnibusAtivos(),
+                empresa.getLimiteOnibusTotal(),
+                empresa.getAtiva(),
+                empresa.getCreatedAt(),
+                empresa.getUpdatedAt(),
+                onibusAtivosCount,
+                onibusTotalCount
         );
     }
 

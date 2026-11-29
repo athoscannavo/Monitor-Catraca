@@ -1,6 +1,7 @@
 /**
  * Monitor Catraca - Frontend Application
- * Vanilla JS ES6+ | No external dependencies
+ * Vanilla JS ES6+ | No external dependencies (except Leaflet for map - next sprint)
+ * Compatível com API v2 (DTOs)
  */
 
 // ========================================
@@ -9,6 +10,7 @@
 
 const CONFIG = {
     API_BASE: '/api/onibus',
+    EMPRESA_API_BASE: '/api/empresas',
     POLL_INTERVAL: 5000, // 5 seconds
     MAX_QUANTITY: 15,
     TOAST_DURATION: 4000,
@@ -31,10 +33,14 @@ const CONFIG = {
 
 const state = {
     buses: [],
+    empresas: [],
     pollingTimer: null,
     isPolling: false,
     lastFetchTime: null,
-    toastId: 0
+    toastId: 0,
+    currentView: 'fleet', // 'fleet' | 'reports'
+    selectedBusId: null,
+    reportType: 'danos' // 'danos' | 'passageiros-minuto' | 'alfabetico' | 'id' | 'paradas'
 };
 
 // ========================================
@@ -95,6 +101,47 @@ function generateToastId() {
     return `toast-${++state.toastId}-${Date.now()}`;
 }
 
+/**
+ * Get status badge class
+ */
+function getStatusClass(status) {
+    const classes = {
+        'EM_OPERACAO': 'status-operando',
+        'EM_REPARO': 'status-reparo',
+        'AGUARDANDO_INICIO': 'status-aguardando',
+        'PARADO': 'status-parado',
+        'MANUTENCAO': 'status-manutencao'
+    };
+    return classes[status] || 'status-desconhecido';
+}
+
+/**
+ * Get status display text
+ */
+function getStatusText(status) {
+    const texts = {
+        'EM_OPERACAO': 'Em Operação',
+        'EM_REPARO': 'Em Reparo',
+        'AGUARDANDO_INICIO': 'Aguardando Início',
+        'PARADO': 'Parado',
+        'MANUTENCAO': 'Manutenção'
+    };
+    return texts[status] || status;
+}
+
+/**
+ * Escape HTML to prevent XSS
+ */
+function escapeHtml(text) {
+    if (text === null || text === undefined) return '';
+    return String(text)
+        .replace(/&/g, '&')
+        .replace(/</g, '<')
+        .replace(/>/g, '>')
+        .replace(/"/g, '"')
+        .replace(/'/g, '&#039;');
+}
+
 // ========================================
 // API Functions
 // ========================================
@@ -122,6 +169,28 @@ async function fetchBuses() {
 }
 
 /**
+ * Fetch empresas
+ */
+async function fetchEmpresas() {
+    try {
+        const response = await fetch(CONFIG.EMPRESA_API_BASE, {
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-cache'
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        console.error('[Monitor] Erro ao buscar empresas:', error);
+        return [];
+    }
+}
+
+/**
  * POST request for embarque/desembarque
  */
 async function postAction(busId, action, quantidade) {
@@ -139,6 +208,49 @@ async function postAction(busId, action, quantidade) {
     return response.json();
 }
 
+/**
+ * Fetch ranking data
+ */
+async function fetchRanking(empresaId, tipo) {
+    try {
+        const response = await fetch(`${CONFIG.API_BASE}/empresa/${empresaId}/ranking/${tipo}`, {
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-cache'
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        console.error(`[Monitor] Erro ao buscar ranking ${tipo}:`, error);
+        return [];
+    }
+}
+
+/**
+ * Fetch empresa counters
+ */
+async function fetchEmpresaCounters(empresaId) {
+    try {
+        const response = await fetch(`${CONFIG.API_BASE}/empresa/${empresaId}/contadores`, {
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-cache'
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('[Monitor] Erro ao buscar contadores:', error);
+        return { ativos: 0, total: 0, limiteAtivos: 20, limiteTotal: 100 };
+    }
+}
+
 // ========================================
 // Render Functions
 // ========================================
@@ -151,16 +263,25 @@ function renderBusCard(bus) {
     const status = getOccupancyStatus(percent);
     const isOvercrowded = bus.passageirosAtuais > bus.capacidadeMaxima;
     const relativeTime = formatRelativeTime(bus.ultimaAtualizacao);
-
-    // Progress bar width capped at 100% visually
+    const statusClass = getStatusClass(bus.status);
+    const statusText = getStatusText(bus.status);
     const progressWidth = Math.min(percent, 100);
 
+    const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : '—';
+    const paradaOrdem = bus.paradaAtual ? bus.paradaAtual.ordem : '—';
+    const totalParadas = bus.paradas ? bus.paradas.length : 15;
+
     return `
-        <article class="bus-card ${isOvercrowded ? 'overcrowded' : ''}" data-bus-id="${bus.id}" role="listitem">
+        <article class="bus-card ${isOvercrowded ? 'overcrowded' : ''} ${bus.status === 'EM_REPARO' ? 'em-reparo' : ''}" data-bus-id="${bus.id}" role="listitem">
             <header class="card-header">
                 <span class="card-prefix">${bus.prefixo}</span>
                 <span class="card-line">${escapeHtml(bus.linha)}</span>
             </header>
+
+            <div class="card-status-row">
+                <span class="status-badge ${statusClass}">${statusText}</span>
+                ${bus.contadorDanosSuperlotacao > 0 ? `<span class="damage-badge">⚠ ${bus.contadorDanosSuperlotacao} dano(s)</span>` : ''}
+            </div>
 
             <div class="card-occupancy">
                 <div class="occupancy-main">
@@ -180,6 +301,21 @@ function renderBusCard(bus) {
                 ${isOvercrowded ? '<span class="overcrowded-badge" aria-label="Superlotado">⚠ SUPERLOTADO</span>' : ''}
             </div>
 
+            <div class="card-stops">
+                <div class="stop-info">
+                    <span class="stop-label">Parada Atual:</span>
+                    <span class="stop-value">${paradaAtual} (${paradaOrdem}/${totalParadas})</span>
+                </div>
+                <div class="stop-info">
+                    <span class="stop-label">Média/min:</span>
+                    <span class="stop-value">${bus.totalPassageirosMinuto ? bus.totalPassageirosMinuto.toFixed(1) : '0.0'}</span>
+                </div>
+                <div class="stop-info">
+                    <span class="stop-label">Tempo op.:</span>
+                    <span class="stop-value">${bus.minutosEmOperacao || 0} min</span>
+                </div>
+            </div>
+
             <div class="card-timestamp">
                 <span class="timestamp-label">Última atualização</span>
                 <time class="timestamp-value" datetime="${bus.ultimaAtualizacao}">${relativeTime}</time>
@@ -197,12 +333,14 @@ function renderBusCard(bus) {
                             max="${CONFIG.MAX_QUANTITY}"
                             value="1"
                             aria-label="Quantidade de passageiros"
+                            ${bus.status !== 'EM_OPERACAO' ? 'disabled' : ''}
                         >
                     </div>
                     <button
                         class="btn btn-primary btn-embarque"
                         data-bus-id="${bus.id}"
                         aria-label="Registrar embarque no ônibus ${bus.prefixo}"
+                        ${bus.status !== 'EM_OPERACAO' ? 'disabled' : ''}
                     >
                         <span class="btn-icon" aria-hidden="true">+</span> Embarcar
                     </button>
@@ -210,8 +348,16 @@ function renderBusCard(bus) {
                         class="btn btn-danger btn-desembarque"
                         data-bus-id="${bus.id}"
                         aria-label="Registrar desembarque no ônibus ${bus.prefixo}"
+                        ${bus.status !== 'EM_OPERACAO' ? 'disabled' : ''}
                     >
                         <span class="btn-icon" aria-hidden="true">-</span> Desembarcar
+                    </button>
+                    <button
+                        class="btn btn-info btn-detalhes"
+                        data-bus-id="${bus.id}"
+                        aria-label="Ver detalhes do ônibus ${bus.prefixo}"
+                    >
+                        <span class="btn-icon" aria-hidden="true">📊</span>
                     </button>
                 </div>
             </div>
@@ -244,13 +390,13 @@ function renderFleetGrid(buses) {
  */
 function renderSummaryStats(buses) {
     const totalPassengers = buses.reduce((sum, bus) => sum + (bus.passageirosAtuais || 0), 0);
-    const activeBuses = buses.length;
+    const activeBuses = buses.filter(b => b.status === 'EM_OPERACAO').length;
     const overcrowded = buses.filter(bus => bus.passageirosAtuais > bus.capacidadeMaxima).length;
 
     elements.totalPassengers.textContent = formatNumber(totalPassengers);
     elements.activeBuses.textContent = formatNumber(activeBuses);
     elements.overcrowdedCount.textContent = formatNumber(overcrowded);
-    elements.fleetCount.textContent = `${activeBuses} ônibus`;
+    elements.fleetCount.textContent = `${buses.length} ônibus`;
 }
 
 /**
@@ -275,6 +421,190 @@ function showConnectionError() {
     elements.liveIndicator.classList.remove('active');
     elements.liveIndicator.querySelector('.live-text').textContent = 'DESCONECTADO';
     elements.liveIndicator.querySelector('.live-dot').style.background = '#ff4757';
+}
+
+// ========================================
+// Reports/Rankings View
+// ========================================
+
+/**
+ * Render reports section
+ */
+async function renderReportsView() {
+    const main = document.querySelector('.main');
+    if (!main) return;
+
+    // Get first empresa for rankings
+    const empresas = await fetchEmpresas();
+    const empresaId = empresas.length > 0 ? empresas[0].id : null;
+
+    if (!empresaId) {
+        main.innerHTML = `
+            <section class="reports-section">
+                <div class="reports-header">
+                    <button class="btn btn-back" id="backToFleet">
+                        <span class="btn-icon" aria-hidden="true">←</span> Voltar à Frota
+                    </button>
+                    <h2>Relatórios & Rankings</h2>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">📊</div>
+                    <p>Nenhuma empresa cadastrada.</p>
+                </div>
+            </section>
+        `;
+        document.getElementById('backToFleet').addEventListener('click', () => switchView('fleet'));
+        return;
+    }
+
+    // Fetch counters
+    const counters = await fetchEmpresaCounters(empresaId);
+
+    // Fetch current ranking
+    const rankingData = await fetchRanking(empresaId, state.reportType);
+
+    main.innerHTML = `
+        <section class="reports-section">
+            <div class="reports-header">
+                <button class="btn btn-back" id="backToFleet">
+                    <span class="btn-icon" aria-hidden="true">←</span> Voltar à Frota
+                </button>
+                <h2>Relatórios & Rankings</h2>
+            </div>
+
+            <div class="reports-summary">
+                <div class="summary-card">
+                    <span class="summary-label">Ônibus Ativos</span>
+                    <span class="summary-value">${counters.ativos}/${counters.limiteAtivos}</span>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-label">Total Registrados</span>
+                    <span class="summary-value">${counters.total}/${counters.limiteTotal}</span>
+                </div>
+                <div class="summary-card">
+                    <span class="summary-label">Capacidade do Programa</span>
+                    <span class="summary-value">${counters.total}/200</span>
+                </div>
+            </div>
+
+            <div class="reports-tabs" role="tablist">
+                <button class="tab-btn ${state.reportType === 'danos' ? 'active' : ''}" data-tab="danos" role="tab">🔴 Por Danos</button>
+                <button class="tab-btn ${state.reportType === 'passageiros-minuto' ? 'active' : ''}" data-tab="passageiros-minuto" role="tab">📈 Passageiros/Min</button>
+                <button class="tab-btn ${state.reportType === 'alfabetico' ? 'active' : ''}" data-tab="alfabetico" role="tab">🔤 Alfabético</button>
+                <button class="tab-btn ${state.reportType === 'id' ? 'active' : ''}" data-tab="id" role="tab">🔢 Por ID</button>
+                <button class="tab-btn ${state.reportType === 'paradas' ? 'active' : ''}" data-tab="paradas" role="tab">🚏 Por Paradas</button>
+            </div>
+
+            <div class="ranking-table-container">
+                <table class="ranking-table" role="table">
+                    <thead>
+                        <tr>
+                            <th>Posição</th>
+                            <th>Prefixo</th>
+                            <th>Linha</th>
+                            <th>Status</th>
+                            <th>${getRankingColumnHeader(state.reportType)}</th>
+                            <th>Passageiros</th>
+                            <th>Capacidade</th>
+                            <th>Ocupação</th>
+                            <th>Parada Atual</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingBody">
+                        ${renderRankingRows(rankingData)}
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    `;
+
+    // Attach event listeners
+    document.getElementById('backToFleet').addEventListener('click', () => switchView('fleet'));
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            state.reportType = e.currentTarget.dataset.tab;
+            renderReportsView();
+        });
+    });
+}
+
+/**
+ * Get ranking column header based on type
+ */
+function getRankingColumnHeader(type) {
+    const headers = {
+        'danos': 'Danos',
+        'passageiros-minuto': 'Média/Min',
+        'alfabetico': 'Ordem',
+        'id': 'ID',
+        'paradas': 'Nº Paradas'
+    };
+    return headers[type] || 'Valor';
+}
+
+/**
+ * Render ranking table rows
+ */
+function renderRankingRows(data) {
+    if (!data || data.length === 0) {
+        return '<tr><td colspan="9" class="empty-ranking">Nenhum dado disponível</td></tr>';
+    }
+
+    return data.map((bus, index) => {
+        const percent = calculateOccupancy(bus.passageirosAtuais, bus.capacidadeMaxima);
+        const status = getOccupancyStatus(percent);
+        const statusClass = getStatusClass(bus.status);
+        const statusText = getStatusText(bus.status);
+
+        let rankingValue = '';
+        switch (state.reportType) {
+            case 'danos':
+                rankingValue = bus.contadorDanosSuperlotacao || 0;
+                break;
+            case 'passageiros-minuto':
+                rankingValue = bus.totalPassageirosMinuto ? bus.totalPassageirosMinuto.toFixed(1) : '0.0';
+                break;
+            case 'alfabetico':
+                rankingValue = bus.prefixo;
+                break;
+            case 'id':
+                rankingValue = bus.id;
+                break;
+            case 'paradas':
+                rankingValue = bus.paradas ? bus.paradas.length : 15;
+                break;
+        }
+
+        const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : '—';
+
+        return `
+            <tr>
+                <td class="rank-position">#${index + 1}</td>
+                <td><strong>#${bus.prefixo}</strong></td>
+                <td>${escapeHtml(bus.linha)}</td>
+                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                <td class="rank-value">${rankingValue}</td>
+                <td>${bus.passageirosAtuais}</td>
+                <td>${bus.capacidadeMaxima}</td>
+                <td><span class="occupancy-percent ${status}">${percent}%</span></td>
+                <td>${paradaAtual}</td>
+            </tr>
+        `;
+    }).join('');
+}
+
+/**
+ * Switch between fleet and reports view
+ */
+function switchView(view) {
+    state.currentView = view;
+    if (view === 'fleet') {
+        // Re-render fleet grid
+        renderFleetGrid(state.buses);
+        renderSummaryStats(state.buses);
+    } else if (view === 'reports') {
+        renderReportsView();
+    }
 }
 
 // ========================================
@@ -346,12 +676,13 @@ async function handleEmbarque(event) {
     }
 
     button.disabled = true;
-    button.textContent = 'Processando...';
+    button.innerHTML = '<span class="btn-icon" aria-hidden="true">⏳</span> Processando...';
 
     try {
         const updatedBus = await postAction(busId, 'embarque', quantidade);
         updateBusInState(updatedBus);
         renderSingleBusUpdate(updatedBus);
+        renderSummaryStats(state.buses);
         showToast('success', 'Embarque registrado', `${quantidade} passageiro(s) embarcados no ônibus #${updatedBus.prefixo}`);
     } catch (error) {
         console.error('[Monitor] Erro no embarque:', error);
@@ -377,12 +708,13 @@ async function handleDesembarque(event) {
     }
 
     button.disabled = true;
-    button.textContent = 'Processando...';
+    button.innerHTML = '<span class="btn-icon" aria-hidden="true">⏳</span> Processando...';
 
     try {
         const updatedBus = await postAction(busId, 'desembarque', quantidade);
         updateBusInState(updatedBus);
         renderSingleBusUpdate(updatedBus);
+        renderSummaryStats(state.buses);
         showToast('success', 'Desembarque registrado', `${quantidade} passageiro(s) desembarcaram do ônibus #${updatedBus.prefixo}`);
     } catch (error) {
         console.error('[Monitor] Erro no desembarque:', error);
@@ -391,6 +723,15 @@ async function handleDesembarque(event) {
         button.disabled = false;
         button.innerHTML = '<span class="btn-icon" aria-hidden="true">-</span> Desembarcar';
     }
+}
+
+/**
+ * Handle detalhes button click
+ */
+function handleDetalhes(event) {
+    const busId = event.currentTarget.dataset.busId;
+    state.selectedBusId = busId;
+    showToast('info', 'Detalhes', 'Visualização detalhada será implementada na próxima sprint com mapa de paradas.');
 }
 
 /**
@@ -403,12 +744,18 @@ function attachCardEventListeners() {
     document.querySelectorAll('.btn-desembarque').forEach(btn => {
         btn.replaceWith(btn.cloneNode(true));
     });
+    document.querySelectorAll('.btn-detalhes').forEach(btn => {
+        btn.replaceWith(btn.cloneNode(true));
+    });
 
     document.querySelectorAll('.btn-embarque').forEach(btn => {
         btn.addEventListener('click', handleEmbarque);
     });
     document.querySelectorAll('.btn-desembarque').forEach(btn => {
         btn.addEventListener('click', handleDesembarque);
+    });
+    document.querySelectorAll('.btn-detalhes').forEach(btn => {
+        btn.addEventListener('click', handleDetalhes);
     });
 }
 
@@ -423,7 +770,29 @@ function renderSingleBusUpdate(bus) {
     const status = getOccupancyStatus(percent);
     const isOvercrowded = bus.passageirosAtuais > bus.capacidadeMaxima;
     const relativeTime = formatRelativeTime(bus.ultimaAtualizacao);
+    const statusClass = getStatusClass(bus.status);
+    const statusText = getStatusText(bus.status);
     const progressWidth = Math.min(percent, 100);
+
+    // Update status badge
+    const statusBadge = card.querySelector('.status-badge');
+    if (statusBadge) {
+        statusBadge.className = `status-badge ${statusClass}`;
+        statusBadge.textContent = statusText;
+    }
+
+    // Update damage badge
+    let damageBadge = card.querySelector('.damage-badge');
+    if (bus.contadorDanosSuperlotacao > 0) {
+        if (!damageBadge) {
+            damageBadge = document.createElement('span');
+            damageBadge.className = 'damage-badge';
+            card.querySelector('.card-status-row').appendChild(damageBadge);
+        }
+        damageBadge.textContent = `⚠ ${bus.contadorDanosSuperlotacao} dano(s)`;
+    } else if (damageBadge) {
+        damageBadge.remove();
+    }
 
     // Update occupancy numbers
     card.querySelector('.occupancy-current').textContent = bus.passageirosAtuais;
@@ -453,12 +822,39 @@ function renderSingleBusUpdate(bus) {
         card.classList.remove('overcrowded');
     }
 
+    // Update stops info
+    const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : '—';
+    const paradaOrdem = bus.paradaAtual ? bus.paradaAtual.ordem : '—';
+    const totalParadas = bus.paradas ? bus.paradas.length : 15;
+    const stopValues = card.querySelectorAll('.stop-value');
+    if (stopValues.length >= 3) {
+        stopValues[0].textContent = `${paradaAtual} (${paradaOrdem}/${totalParadas})`;
+        stopValues[1].textContent = bus.totalPassageirosMinuto ? bus.totalPassageirosMinuto.toFixed(1) : '0.0';
+        stopValues[2].textContent = `${bus.minutosEmOperacao || 0} min`;
+    }
+
     // Update timestamp
-    card.querySelector('.timestamp-value').textContent = relativeTime;
+    card.querySelector('.timestamp-value').textContent = formatRelativeTime(bus.ultimaAtualizacao);
     card.querySelector('.timestamp-value').dateTime = bus.ultimaAtualizacao;
 
     // Update progressbar aria
     card.querySelector('.progress-track').setAttribute('aria-valuenow', percent);
+
+    // Update button states
+    const isOperando = bus.status === 'EM_OPERACAO';
+    card.querySelectorAll('.btn-embarque, .btn-desembarque').forEach(btn => {
+        btn.disabled = !isOperando;
+    });
+    card.querySelectorAll('.controls-input').forEach(input => {
+        input.disabled = !isOperando;
+    });
+
+    // Add/remove em-reparo class
+    if (bus.status === 'EM_REPARO') {
+        card.classList.add('em-reparo');
+    } else {
+        card.classList.remove('em-reparo');
+    }
 }
 
 /**
@@ -484,8 +880,12 @@ async function pollOnce() {
     try {
         const buses = await fetchBuses();
         state.buses = buses;
-        renderFleetGrid(buses);
-        renderSummaryStats(buses);
+        
+        if (state.currentView === 'fleet') {
+            renderFleetGrid(buses);
+            renderSummaryStats(buses);
+        }
+        
         updateLiveIndicator();
     } catch (error) {
         console.error('[Monitor] Falha no polling:', error);
@@ -570,19 +970,6 @@ function handleVisibilityChange() {
 }
 
 /**
- * Escape HTML to prevent XSS
- */
-function escapeHtml(text) {
-    if (text === null || text === undefined) return '';
-    return String(text)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
-        .replace(/'/g, '&#039;');
-}
-
-/**
  * Main init function
  */
 async function init() {
@@ -590,6 +977,14 @@ async function init() {
 
     cacheElements();
     showSkeletons();
+
+    // Fetch empresas first
+    try {
+        state.empresas = await fetchEmpresas();
+    } catch (error) {
+        console.warn('[Monitor] Não foi possível buscar empresas:', error);
+    }
+
     startPolling();
 
     // Pause polling when tab is not visible
@@ -604,6 +999,10 @@ async function init() {
         if (e.key === 'r' && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== 'INPUT') {
             e.preventDefault();
             pollOnce();
+        }
+        // Escape to go back to fleet from reports
+        if (e.key === 'Escape' && state.currentView === 'reports') {
+            switchView('fleet');
         }
     });
 
@@ -625,5 +1024,6 @@ window.MonitorCatraca = {
     state,
     pollOnce,
     showToast,
+    switchView,
     CONFIG
 };

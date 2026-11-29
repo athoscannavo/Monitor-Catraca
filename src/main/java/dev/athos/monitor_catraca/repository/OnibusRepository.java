@@ -22,9 +22,11 @@ public interface OnibusRepository extends JpaRepository<Onibus, Long> {
 
     Optional<Onibus> findByPrefixo(String prefixo);
 
-    List<Onibus> findByEmpresaId(Long empresaId);
+    @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual WHERE o.empresa.id = :empresaId ORDER BY o.prefixo ASC")
+    List<Onibus> findByEmpresaId(@Param("empresaId") Long empresaId);
 
-    List<Onibus> findByEmpresaIdAndStatus(Long empresaId, StatusOnibus status);
+    @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual WHERE o.empresa.id = :empresaId AND o.status = :status ORDER BY o.prefixo ASC")
+    List<Onibus> findByEmpresaIdAndStatus(@Param("empresaId") Long empresaId, @Param("status") StatusOnibus status);
 
     List<Onibus> findByStatus(StatusOnibus status);
 
@@ -32,22 +34,22 @@ public interface OnibusRepository extends JpaRepository<Onibus, Long> {
 
     long countByEmpresaId(Long empresaId);
 
-    @Query("SELECT o FROM Onibus o WHERE o.empresa.id = :empresaId ORDER BY o.contadorDanosSuperlotacao DESC")
+    @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual WHERE o.empresa.id = :empresaId ORDER BY o.contadorDanosSuperlotacao DESC")
     List<Onibus> findByEmpresaOrderByDanosDesc(@Param("empresaId") Long empresaId);
 
-    @Query("SELECT o FROM Onibus o WHERE o.empresa.id = :empresaId ORDER BY o.totalPassageirosMinuto DESC")
+    @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual WHERE o.empresa.id = :empresaId ORDER BY o.totalPassageirosMinuto DESC")
     List<Onibus> findByEmpresaOrderByPassageirosMinutoDesc(@Param("empresaId") Long empresaId);
 
-    @Query("SELECT o FROM Onibus o WHERE o.empresa.id = :empresaId ORDER BY o.prefixo ASC")
+    @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual WHERE o.empresa.id = :empresaId ORDER BY o.prefixo ASC")
     List<Onibus> findByEmpresaOrderByPrefixoAsc(@Param("empresaId") Long empresaId);
 
-    @Query("SELECT o FROM Onibus o WHERE o.empresa.id = :empresaId ORDER BY o.id ASC")
+    @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual WHERE o.empresa.id = :empresaId ORDER BY o.id ASC")
     List<Onibus> findByEmpresaOrderByIdAsc(@Param("empresaId") Long empresaId);
 
-    @Query("SELECT o FROM Onibus o WHERE o.empresa.id = :empresaId ORDER BY SIZE(o.paradas) DESC")
+    @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual WHERE o.empresa.id = :empresaId ORDER BY SIZE(o.paradas) DESC")
     List<Onibus> findByEmpresaOrderByParadasDesc(@Param("empresaId") Long empresaId);
 
-    @Query("SELECT o FROM Onibus o WHERE o.status = :status ORDER BY o.prefixo ASC")
+    @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual WHERE o.status = :status ORDER BY o.prefixo ASC")
     List<Onibus> findByStatusOrderByPrefixoAsc(@Param("status") StatusOnibus status);
 
     Page<Onibus> findByEmpresaId(Long empresaId, Pageable pageable);
