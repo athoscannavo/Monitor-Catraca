@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Monitor Catraca - Sistema de monitoramento de lotação de ônibus em tempo real">
+    <title>Monitor Catraca | Frota em Tempo Real</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="bg-pattern"></div>
+
+    <header class="header" role="banner">
+        <div class="header-content">
+            <div class="header-brand">
+                <div class="logo" aria-hidden="true">
+                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <rect width="32" height="32" rx="8" fill="currentColor"/>
+                        <path d="M8 12h16M8 16h12M8 20h16" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                        <circle cx="24" cy="8" r="4" fill="#F1C40F"/>
+                    </svg>
+                </div>
+                <div class="brand-text">
+                    <h1>Monitor Catraca</h1>
+                    <span class="brand-subtitle">Frota em Tempo Real</span>
+                </div>
+            </div>
+
+            <div class="header-stats" role="region" aria-label="Resumo da frota">
+                <div class="stat-card" data-stat="total-passengers">
+                    <span class="stat-icon" aria-hidden="true">👥</span>
+                    <div class="stat-info">
+                        <span class="stat-label">Total Passageiros</span>
+                        <span class="stat-value" id="totalPassengers">—</span>
+                    </div>
+                </div>
+                <div class="stat-card" data-stat="active-buses">
+                    <span class="stat-icon" aria-hidden="true">🚌</span>
+                    <div class="stat-info">
+                        <span class="stat-label">Ônibus em Operação</span>
+                        <span class="stat-value" id="activeBuses">—</span>
+                    </div>
+                </div>
+                <div class="stat-card alert" data-stat="overcrowded">
+                    <span class="stat-icon" aria-hidden="true">⚠</span>
+                    <div class="stat-info">
+                        <span class="stat-label">Alertas Superlotação</span>
+                        <span class="stat-value" id="overcrowdedCount">—</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="header-live" role="status" aria-live="polite" aria-label="Status da conexão">
+                <span class="live-indicator" id="liveIndicator">
+                    <span class="live-dot" aria-hidden="true"></span>
+                    <span class="live-text">AO VIVO</span>
+                </span>
+                <span class="live-sync" id="lastSync">Última sincronização: —</span>
+            </div>
+        </div>
+    </header>
+
+    <main class="main" role="main">
+        <section class="fleet-section" aria-labelledby="fleet-title">
+            <div class="section-header">
+                <h2 id="fleet-title">Frota Monitorada</h2>
+                <span class="fleet-count" id="fleetCount">0 ônibus</span>
+            </div>
+
+            <div class="fleet-grid" id="fleetGrid" role="list" aria-label="Lista de ônibus da frota">
+                <!-- Cards dos ônibus serão renderizados aqui -->
+            </div>
+
+            <div class="empty-state" id="emptyState" hidden>
+                <div class="empty-icon" aria-hidden="true">🚌</div>
+                <p>Nenhum ônibus cadastrado na frota.</p>
+                <small>Verifique se a API está respondendo em <code>/api/onibus</code></small>
+            </div>
+        </section>
+    </main>
+
+    <footer class="footer" role="contentinfo">
+        <p>Monitor Catraca v1.0 — Sistema de monitoramento de lotação em tempo real</p>
+        <p class="footer-tech">Java 25 • Spring Boot 4.2 • PostgreSQL • HTML5/CSS3/JS</p>
+    </footer>
+
+    <div class="toast-container" id="toastContainer" role="region" aria-label="Notificações" aria-live="polite"></div>
+
+    <script src="app.js"></script>
+</body>
+</html>

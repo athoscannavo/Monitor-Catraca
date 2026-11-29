@@ -3,7 +3,7 @@ spring:
     name: monitor-catraca
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/monitor_catraca
+    url: jdbc:postgresql://localhost:5433/monitor_catraca
     username: postgres
     password: secret
     driver-class-name: org.postgresql.Driver
