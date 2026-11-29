@@ -11,7 +11,7 @@ CREATE TABLE onibus (
 
 INSERT INTO onibus (prefixo, linha, capacidade_maxima, passageiros_atuais)
 VALUES
-    ('1042', 'T1 - Estação Canoas / Centro', 45, 12),
-    ('2085', 'N161 - Mathias Velho / Niterói', 50, 28),
+    ('1042', 'T1 - Estação Canoas / Centro', 60, 12),
+    ('2085', 'N161 - Mathias Velho / Niterói', 60, 28),
     ('3110', 'R500 - Guajuviras / Canoas Shopping', 60, 5),
-    ('4019', 'L04 - São José / Ulbra', 45, 0);
+    ('4019', 'L04 - São José / Ulbra', 60, 0);
