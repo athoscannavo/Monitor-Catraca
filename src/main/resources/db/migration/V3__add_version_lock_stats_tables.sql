@@ -13,8 +13,8 @@ CREATE TABLE historico_danos_por_parada (
     data_hora TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
-CREATE INDEX idx_historico_danos_parada ON historico_danos_por_parada(parada_id, data_hora DESC);
-CREATE INDEX idx_historico_danos_onibus ON historico_danos_por_parada(onibus_id, data_hora DESC);
+CREATE INDEX idx_historico_danos_por_parada_parada ON historico_danos_por_parada(parada_id, data_hora DESC);
+CREATE INDEX idx_historico_danos_por_parada_onibus ON historico_danos_por_parada(onibus_id, data_hora DESC);
 
 -- 3. Estatísticas de trajeto (média de superlotação por trajeto)
 CREATE TABLE estatisticas_trajeto (

@@ -10,14 +10,13 @@ import dev.athos.monitor_catraca.repository.ParadaRepository;
 import jakarta.persistence.EntityNotFoundException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
-import java.util.concurrent.CompletableFuture;
-import java.util.concurrent.TimeUnit;
 
 @Service
 public class TransporteService {
@@ -102,17 +101,14 @@ public class TransporteService {
                 // Colocar em reparo e desembarcar todos
                 colocarEmReparo(onibus);
 
-                // Agendar retorno automático após 30 segundos (para demo)
-                agendarRetornoAutomatico(onibus);
+                // O retorno automático será feito pelo scheduler @Scheduled (a cada 30s)
+                // O verificador periódico vai detectar ônibus em reparo há 30s+ e reparar automaticamente
 
                 return onibusRepository.save(onibus);
             }
 
             onibus.setPassageirosAtuais(capacidadeMaximaComSuperlotacao);
             onibusRepository.save(onibus);
-
-            // Agendar retorno automático se continuar superlotado
-            agendarRetornoAutomatico(onibus);
 
             return onibusRepository.save(onibus);
         }
@@ -187,19 +183,39 @@ public class TransporteService {
     }
 
     /**
-     * Agenda o retorno automático do ônibus após 30 segundos (para demo)
+     * Verificador periódico de ônibus em reparo - executa a cada 30 segundos
+     * Substitui o timer individual anterior por um verificador centralizado
      */
-    private void agendarRetornoAutomatico(Onibus onibus) {
-        // Em produção, isso seria um scheduler separado ou event-driven
-        // Para demo, usamos um scheduler simples
-        CompletableFuture.delayedExecutor(30, TimeUnit.SECONDS)
-            .execute(() -> {
-                try {
+    @Scheduled(fixedRate = 30000) // 30 segundos
+    @Transactional
+    public void verificarOnibusEmReparo() {
+        log.debug("Executando verificação periódica de ônibus em reparo...");
+        
+        List<Onibus> onibusEmReparo = onibusRepository.findByStatus(StatusOnibus.EM_REPARO);
+        
+        if (onibusEmReparo.isEmpty()) {
+            log.debug("Nenhum ônibus em reparo no momento.");
+            return;
+        }
+        
+        log.info("Encontrados {} ônibus em reparo. Verificando se devem retornar ao serviço...", onibusEmReparo.size());
+        
+        for (Onibus onibus : onibusEmReparo) {
+            try {
+                // Verificar se o ônibus já tem tempo suficiente em reparo (30 segundos)
+                Integer tempoEmReparo = onibus.getTempoEmReparoSegundos();
+                if (tempoEmReparo != null && tempoEmReparo >= 30) {
+                    log.info("Ônibus {} está em reparo há {} segundos. Retornando ao serviço...", 
+                            onibus.getPrefixo(), tempoEmReparo);
                     repararOnibus(onibus.getId());
-                } catch (Exception e) {
-                    log.warn("Erro ao retornar ônibus {} do reparo automático: {}", onibus.getPrefixo(), e.getMessage());
+                } else {
+                    log.debug("Ônibus {} está em reparo há {} segundos. Aguardando completar 30 segundos.", 
+                            onibus.getPrefixo(), tempoEmReparo != null ? tempoEmReparo : 0);
                 }
-            });
+            } catch (Exception e) {
+                log.error("Erro ao processar ônibus {} em reparo: {}", onibus.getPrefixo(), e.getMessage(), e);
+            }
+        }
     }
 
     @Transactional
