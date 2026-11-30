@@ -1,0 +1,24 @@
+fix(frontend): centraliza título e corrige layout do header
+
+**Problema resolvido:**
+- Botão Home (casinha) estava sobreposto ao título "Monitor Catraca" no canto esquerdo
+- Título não estava centralizado no topo do site
+
+**Solução implementada:**
+- **HTML (index.html)**: Reestruturado header-content com header-top (flexbox: home left, brand center absolute, live right)
+- **CSS (styles.css)**:
+  - `.header-top`: flexbox com justify-content: space-between
+  - `.header-brand`: position: absolute; left: 50%; transform: translateX(-50%) para centralizar perfeitamente
+  - `.btn-home`: removido position:absolute, agora flex item à esquerda no header-top
+  - `.header-live`: flex item à direita, sem border-top, flex-shrink: 0
+  - `.header-top`: position: relative para permitir centralização absoluta da brand
+
+**Correções gráficas adicionais:**
+- Título "Monitor Catraca" agora perfeitamente centralizado no topo
+- Botão Home (casinha) no canto esquerdo sem sobreposição
+- Indicador "AO VIVO" alinhado à direita
+- Navegação (Frota/Relatórios/Análise) abaixo do topo, centralizada
+- Layout responsivo mantido
+
+**Testes:** 13/13 passando
+**API testada:** GET /api/onibus, /api/empresas, /api/onibus/empresa/{id}/ranking/* - todos funcionando

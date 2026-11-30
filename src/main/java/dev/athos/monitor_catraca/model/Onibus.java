@@ -54,6 +54,16 @@ public class Onibus {
     @Column(name = "minutos_em_operacao")
     private Integer minutosEmOperacao = 0;
 
+    @Version
+    @Column(name = "version")
+    private Long version;
+
+    @Column(name = "paradas_consecutivas_superlotacao", nullable = false)
+    private Integer paradasConsecutivasSuperlotacao = 0;
+
+    @Column(name = "tempo_em_reparo_segundos", nullable = false)
+    private Integer tempoEmReparoSegundos = 0;
+
     @OneToMany(mappedBy = "onibus", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("ordem ASC")
     @JsonIgnore
@@ -211,6 +221,46 @@ public class Onibus {
         this.minutosEmOperacao = (this.minutosEmOperacao == null ? 0 : this.minutosEmOperacao) + 1;
     }
 
+    public Long getVersion() {
+        return version;
+    }
+
+    public void setVersion(Long version) {
+        this.version = version;
+    }
+
+    public Integer getParadasConsecutivasSuperlotacao() {
+        return paradasConsecutivasSuperlotacao;
+    }
+
+    public void setParadasConsecutivasSuperlotacao(Integer paradasConsecutivasSuperlotacao) {
+        this.paradasConsecutivasSuperlotacao = paradasConsecutivasSuperlotacao;
+    }
+
+    public void incrementarParadasConsecutivasSuperlotacao() {
+        this.paradasConsecutivasSuperlotacao = (this.paradasConsecutivasSuperlotacao == null ? 0 : this.paradasConsecutivasSuperlotacao) + 1;
+    }
+
+    public void resetarParadasConsecutivasSuperlotacao() {
+        this.paradasConsecutivasSuperlotacao = 0;
+    }
+
+    public Integer getTempoEmReparoSegundos() {
+        return tempoEmReparoSegundos;
+    }
+
+    public void setTempoEmReparoSegundos(Integer tempoEmReparoSegundos) {
+        this.tempoEmReparoSegundos = tempoEmReparoSegundos;
+    }
+
+    public void incrementarTempoEmReparo() {
+        this.tempoEmReparoSegundos = (this.tempoEmReparoSegundos == null ? 0 : this.tempoEmReparoSegundos) + 1;
+    }
+
+    public void resetarTempoEmReparo() {
+        this.tempoEmReparoSegundos = 0;
+    }
+
     public List<Parada> getParadas() {
         return paradas;
     }
@@ -235,6 +285,42 @@ public class Onibus {
     public void adicionarHistoricoDano(HistoricoDanoSuperlotacao historico) {
         historicoDanos.add(historico);
         historico.setOnibus(this);
+    }
+
+    @OneToMany(mappedBy = "onibus", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("dataHora DESC")
+    @JsonIgnore
+    private List<HistoricoDanoPorParada> danosPorParada = new ArrayList<>();
+
+    @OneToMany(mappedBy = "onibus", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @OrderBy("inicioTrajeto DESC")
+    @JsonIgnore
+    private List<EstatisticasTrajeto> trajetos = new ArrayList<>();
+
+    public List<HistoricoDanoPorParada> getDanosPorParada() {
+        return danosPorParada;
+    }
+
+    public void setDanosPorParada(List<HistoricoDanoPorParada> danosPorParada) {
+        this.danosPorParada = danosPorParada;
+    }
+
+    public void adicionarDanoPorParada(HistoricoDanoPorParada dano) {
+        danosPorParada.add(dano);
+        dano.setOnibus(this);
+    }
+
+    public List<EstatisticasTrajeto> getTrajetos() {
+        return trajetos;
+    }
+
+    public void setTrajetos(List<EstatisticasTrajeto> trajetos) {
+        this.trajetos = trajetos;
+    }
+
+    public void adicionarTrajeto(EstatisticasTrajeto trajeto) {
+        trajetos.add(trajeto);
+        trajeto.setOnibus(this);
     }
 
     public Parada getProximaParada() {
