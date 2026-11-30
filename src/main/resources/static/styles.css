@@ -155,7 +155,27 @@ body {
     gap: var(--space-lg);
 }
 
-/* Brand */
+/* Top bar: Home button left, Brand centered, Live indicator right */
+.header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    position: relative;
+}
+
+/* Top bar: Home button left, Brand centered, Live indicator right */
+.header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-md);
+    flex-wrap: wrap;
+    position: relative;
+}
+
+/* Brand - centered in the middle */
 .header-brand {
     display: flex;
     align-items: center;
@@ -263,15 +283,21 @@ body {
     color: var(--color-text-main);
 }
 
-/* Live Indicator */
+/* Live Indicator - right side */
 .header-live {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
     gap: var(--space-sm);
-    padding-top: var(--space-sm);
-    border-top: 1px solid var(--color-border-glow);
+    padding: var(--space-xs) var(--space-md);
+    background: var(--color-btn-bg);
+    border: 1px solid var(--color-border-glow);
+    border-radius: var(--radius-full);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--color-cyan);
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 
 .live-indicator {
@@ -312,12 +338,8 @@ body {
     color: rgba(226, 232, 240, 0.5);
 }
 
-/* Home Button (casinha) */
+/* Home Button (casinha) - left side in flex layout */
 .btn-home {
-    position: absolute;
-    top: var(--space-md);
-    left: var(--space-md);
-    z-index: calc(var(--z-header) + 1);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -331,6 +353,7 @@ body {
     cursor: pointer;
     transition: all var(--transition-normal);
     box-shadow: var(--shadow-card);
+    flex-shrink: 0;
 }
 
 .btn-home:hover {

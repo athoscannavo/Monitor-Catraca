@@ -15,28 +15,43 @@
 
     <header class="header" role="banner">
         <div class="header-content">
-            <!-- Botão Home (casinha) - sempre visível no canto superior esquerdo -->
-            <button class="btn-home" id="btnHome" aria-label="Página inicial" title="Página inicial">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
-                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
-                </svg>
-            </button>
-
-            <div class="header-brand">
-                <div class="logo" aria-hidden="true">
-                    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
-                        <rect width="32" height="32" rx="8" fill="currentColor"/>
-                        <path d="M8 12h16M8 16h12M8 20h16" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
-                        <circle cx="24" cy="8" r="4" fill="#F1C40F"/>
+            <!-- Top row: Home button left, Brand centered, Live indicator right -->
+            <div class="header-top">
+                <!-- Botão Home (casinha) - canto superior esquerdo -->
+                <button class="btn-home" id="btnHome" aria-label="Página inicial" title="Página inicial">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                        <polyline points="9 22 9 12 15 12 15 22"></polyline>
                     </svg>
+                </button>
+
+                <!-- Brand centralizado -->
+                <div class="header-brand">
+                    <div class="logo" aria-hidden="true">
+                        <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <rect width="32" height="32" rx="8" fill="currentColor"/>
+                            <path d="M8 12h16M8 16h12M8 20h16" stroke="white" stroke-width="2.5" stroke-linecap="round"/>
+                            <circle cx="24" cy="8" r="4" fill="#F1C40F"/>
+                        </svg>
+                    </svg>
+                    </div>
+                    <div class="brand-text">
+                        <h1>Monitor Catraca</h1>
+                        <span class="brand-subtitle">Frota em Tempo Real</span>
+                    </div>
                 </div>
-                <div class="brand-text">
-                    <h1>Monitor Catraca</h1>
-                    <span class="brand-subtitle">Frota em Tempo Real</span>
+
+                <!-- Status da conexão à direita -->
+                <div class="header-live" role="status" aria-live="polite" aria-label="Status da conexão">
+                    <span class="live-indicator" id="liveIndicator">
+                        <span class="live-dot" aria-hidden="true"></span>
+                        <span class="live-text">AO VIVO</span>
+                    </span>
+                    <span class="live-sync" id="lastSync">Última sincronização: —</span>
                 </div>
             </div>
 
+            <!-- Stats da frota -->
             <div class="header-stats" role="region" aria-label="Resumo da frota">
                 <div class="stat-card" data-stat="total-passengers">
                     <span class="stat-icon" aria-hidden="true">👥</span>
@@ -91,20 +106,12 @@
                     <span class="nav-btn-text">Análise</span>
                 </button>
             </nav>
-
-            <div class="header-live" role="status" aria-live="polite" aria-label="Status da conexão">
-                <span class="live-indicator" id="liveIndicator">
-                    <span class="live-dot" aria-hidden="true"></span>
-                    <span class="live-text">AO VIVO</span>
-                </span>
-                <span class="live-sync" id="lastSync">Última sincronização: —</span>
-            </div>
         </div>
     </header>
 
     <main class="main" role="main">
         <!-- View Frota -->
-        <section class="view fleet-view" id="viewFleet" aria-labelledby="fleet-title" role="region">
+        <section class="view fleet-view active" id="viewFleet" aria-labelledby="fleet-title" role="region">
             <div class="section-header">
                 <h2 id="fleet-title">Frota Monitorada</h2>
                 <span class="fleet-count" id="fleetCount">0 ônibus</span>

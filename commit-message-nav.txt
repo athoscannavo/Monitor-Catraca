@@ -1,0 +1,32 @@
+feat(nav): adiciona botão home (casinha) e navegação entre views
+
+**Navegação Global**
+- Botão **Home (casinha)** no canto superior esquerdo - aparece em todas as views
+- Barra de navegação no header com 3 abas: **Frota**, **Relatórios**, **Análise**
+- Botão home sempre visível no topo esquerdo (position: absolute, z-index alto)
+
+**Views Implementadas**
+- **Frota** (padrão): Grid de ônibus com cards, status, controles
+- **Relatórios**: Abas de ranking (Danos, Passageiros/Min, Alfabético, ID, Paradas) + tabela ordenável
+- **Análise**: Dashboard com estatísticas globais, paradas críticas, histórico de trajetos
+
+**Funcionalidades**
+- Troca de view com animação suave (fadeIn + slideUp)
+- Botão Home (ou tecla ESC) sempre volta para Frota
+- Estados ativos nos botões de navegação
+- Responsivo: texto dos botões oculta em mobile (< 768px)
+- Teclas de atalho: R = refresh, ESC = voltar para Frota
+
+**CSS Adicionado**
+- `.btn-home` - casinha fixa no canto superior esquerdo
+- `.header-nav` + `.nav-btn` - barra de navegação com estados ativo/hover
+- `.view` + `.view.active` - controle de visibilidade com animação fadeIn
+- `.nav-btn.active` - estado visual ativo com glow ciano
+- Responsividade para mobile (< 768px oculta texto dos botões)
+
+**App.js**
+- `switchView(view)` unificada para 3 views (fleet, reports, analytics)
+- `goHome()` - atalho para voltar à frota
+- `setupNavigation()` - event listeners para home + nav buttons
+- `setupNavigation()` chamado no init()
+- Export `goHome` adicionado ao window.MonitorCatraca
