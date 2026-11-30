@@ -28,8 +28,18 @@
 - [x] **Entidades JPA atualizadas** - @Version, HistoricoDanoPorParada, EstatisticasTrajeto, colunas novas
 - [x] **Repositories novos** - HistoricoDanoPorParadaRepository, EstatisticasTrajetoRepository
 - [x] **Compilação e testes passando**
+- [x] **Bug 1 corrigido** - Navegação funcionando em todas as telas
+- [x] **Bug 2 corrigido** - Controles manuais de passageiro removidos
+- [x] **Bug 3 corrigido** - Reparo só após 3 paradas consecutivas com 120 pax + auto-retorno 30s
+- [x] **Bug 4 corrigido** - Ícone do título alterado para gráfico azul + ônibus
+- [x] **Bug 5 corrigido** - Média passageiros/minuto por ônibus (backend implementado)
+- [x] **Bug 6 corrigido** - Divisão de empresas removida, empresa padrão com capacidade total (200 ônibus)
+- [x] **Testes atualizados** - 13/13 passando com nova lógica
 
 ---
 
-## 📝 PRÓXIMO PASSO
-**Criar ObservacaoService** - Substituir TransporteService (apenas observação, sem controle manual)
+## 📝 PRÓXIMOS PASSOS
+- [ ] **Migração V4** - Aplicar remoção de FK empresa, empresa padrão única
+- [ ] **Frontend Analytics** - Conectar dashboard às novas APIs de estatísticas
+- [ ] **Mapa Leaflet.js** - Próxima sprint: integração mapa de paradas
+- [ ] **WebSocket/SSE** - Substituir polling por push real-time

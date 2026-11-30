@@ -252,6 +252,75 @@ async function fetchEmpresaCounters(empresaId) {
 }
 
 // ========================================
+// Analytics API Functions
+// ========================================
+
+/**
+ * Fetch global statistics for an empresa
+ */
+async function fetchEstatisticasGlobais(empresaId) {
+    try {
+        const response = await fetch(`${CONFIG.API_BASE}/empresa/${empresaId}/estatisticas`, {
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-cache'
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        return await response.json();
+    } catch (error) {
+        console.error('[Monitor] Erro ao buscar estatísticas globais:', error);
+        return { mediaSuperlotacao: 0, picoSuperlotacao: 0, totalDanos: 0 };
+    }
+}
+
+/**
+ * Fetch paradas with damage stats for an empresa
+ */
+async function fetchParadasDano(empresaId) {
+    try {
+        const response = await fetch(`${CONFIG.API_BASE}/empresa/${empresaId}/estatisticas/paradas-dano`, {
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-cache'
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        console.error('[Monitor] Erro ao buscar paradas com dano:', error);
+        return [];
+    }
+}
+
+/**
+ * Fetch trajeto history for all onibus in an empresa
+ */
+async function fetchHistoricoTrajetos() {
+    try {
+        const response = await fetch(`${CONFIG.API_BASE}/trajetos`, {
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-cache'
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+
+        const data = await response.json();
+        return Array.isArray(data) ? data : [];
+    } catch (error) {
+        console.error('[Monitor] Erro ao buscar histórico de trajetos:', error);
+        return [];
+    }
+}
+
+// ========================================
 // Render Functions
 // ========================================
 
@@ -321,45 +390,9 @@ function renderBusCard(bus) {
                 <time class="timestamp-value" datetime="${bus.ultimaAtualizacao}">${relativeTime}</time>
             </div>
 
-            <div class="card-controls">
-                <div class="controls-row">
-                    <div class="controls-input-group">
-                        <label for="qty-${bus.id}">Qtd</label>
-                        <input
-                            type="number"
-                            id="qty-${bus.id}"
-                            class="controls-input"
-                            min="0"
-                            max="${CONFIG.MAX_QUANTITY}"
-                            value="1"
-                            aria-label="Quantidade de passageiros"
-                            ${bus.status !== 'EM_OPERACAO' ? 'disabled' : ''}
-                        >
-                    </div>
-                    <button
-                        class="btn btn-primary btn-embarque"
-                        data-bus-id="${bus.id}"
-                        aria-label="Registrar embarque no ônibus ${bus.prefixo}"
-                        ${bus.status !== 'EM_OPERACAO' ? 'disabled' : ''}
-                    >
-                        <span class="btn-icon" aria-hidden="true">+</span> Embarcar
-                    </button>
-                    <button
-                        class="btn btn-danger btn-desembarque"
-                        data-bus-id="${bus.id}"
-                        aria-label="Registrar desembarque no ônibus ${bus.prefixo}"
-                        ${bus.status !== 'EM_OPERACAO' ? 'disabled' : ''}
-                    >
-                        <span class="btn-icon" aria-hidden="true">-</span> Desembarcar
-                    </button>
-                    <button
-                        class="btn btn-info btn-detalhes"
-                        data-bus-id="${bus.id}"
-                        aria-label="Ver detalhes do ônibus ${bus.prefixo}"
-                    >
-                        <span class="btn-icon" aria-hidden="true">📊</span>
-                    </button>
-                </div>
+            <div class="sensor-info">
+                <span class="sensor-badge">📡 Sensor Ativo</span>
+                <span class="last-update">Última leitura: ${relativeTime}</span>
             </div>
         </article>
     `;
@@ -380,9 +413,6 @@ function renderFleetGrid(buses) {
 
     emptyState.hidden = true;
     grid.innerHTML = buses.map(renderBusCard).join('');
-
-    // Attach event listeners to new buttons
-    attachCardEventListeners();
 }
 
 /**
@@ -431,15 +461,15 @@ function showConnectionError() {
  * Render reports section
  */
 async function renderReportsView() {
-    const main = document.querySelector('.main');
-    if (!main) return;
+    const viewReports = document.getElementById('viewReports');
+    if (!viewReports) return;
 
     // Get first empresa for rankings
     const empresas = await fetchEmpresas();
     const empresaId = empresas.length > 0 ? empresas[0].id : null;
 
     if (!empresaId) {
-        main.innerHTML = `
+        viewReports.innerHTML = `
             <section class="reports-section">
                 <div class="reports-header">
                     <button class="btn btn-back" id="backToFleet">
@@ -463,7 +493,7 @@ async function renderReportsView() {
     // Fetch current ranking
     const rankingData = await fetchRanking(empresaId, state.reportType);
 
-    main.innerHTML = `
+    viewReports.innerHTML = `
         <section class="reports-section">
             <div class="reports-header">
                 <button class="btn btn-back" id="backToFleet">
@@ -526,6 +556,129 @@ async function renderReportsView() {
             renderReportsView();
         });
     });
+}
+
+/**
+ * Render analytics section
+ */
+async function renderAnalyticsView() {
+    const viewAnalytics = document.getElementById('viewAnalytics');
+    if (!viewAnalytics) return;
+
+    const empresaId = state.empresas.length > 0 ? state.empresas[0].id : null;
+
+    if (!empresaId) {
+        viewAnalytics.innerHTML = `
+            <section class="analytics-section">
+                <div class="analytics-header">
+                    <button class="btn btn-back" id="backToFleet">
+                        <span class="btn-icon" aria-hidden="true">←</span> Voltar à Frota
+                    </button>
+                    <h2>Análise de Superlotação</h2>
+                </div>
+                <div class="empty-state">
+                    <div class="empty-icon" aria-hidden="true">📊</div>
+                    <p>Nenhuma empresa cadastrada.</p>
+                </div>
+            </section>
+        `;
+        document.getElementById('backToFleet').addEventListener('click', () => switchView('fleet'));
+        return;
+    }
+
+    // Fetch global stats
+    const globais = await fetchEstatisticasGlobais(empresaId);
+    const paradasDano = await fetchParadasDano(empresaId);
+    const trajetos = await fetchHistoricoTrajetos();
+
+    viewAnalytics.innerHTML = `
+        <section class="analytics-section">
+            <div class="analytics-header">
+                <button class="btn btn-back" id="backToFleet">
+                    <span class="btn-icon" aria-hidden="true">←</span> Voltar à Frota
+                </button>
+                <h2>Análise de Superlotação</h2>
+            </div>
+
+            <div class="stats-grid">
+                <div class="stat-card highlight">
+                    <span class="stat-label">Média Superlotação</span>
+                    <span class="stat-value">${globais.mediaSuperlotacao?.toFixed(1) || 0}%</span>
+                </div>
+                <div class="stat-card highlight">
+                    <span class="stat-label">Pico Superlotação</span>
+                    <span class="stat-value">${globais.picoSuperlotacao?.toFixed(1) || 0}%</span>
+                </div>
+                <div class="stat-card alert">
+                    <span class="stat-label">Total Danos</span>
+                    <span class="stat-value">${globais.totalDanos || 0}</span>
+                </div>
+            </div>
+
+            <section class="paradas-criticas">
+                <h3>Paradas Críticas (Mais Danos)</h3>
+                <div class="paradas-chart" id="paradasChart">
+                    ${paradasDano.map((p, i) => `
+                        <div class="parada-bar">
+                            <span class="parada-name">${p.nome}</span>
+                            <div class="bar-container">
+                                <div class="bar-fill" style="width: ${(p.danos / Math.max(...paradasDano.map(p => p.danos), 1)) * 100}%"></div>
+                            </div>
+                            <span class="parada-count">${p.danos} danos</span>
+                        </div>
+                    `).join('')}
+                </div>
+            </section>
+
+            <section class="trajetos-historico">
+                <h3>Histórico de Trajetos</h3>
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Ônibus</th>
+                            <th>Início</th>
+                            <th>Fim</th>
+                            <th>Média Superlotação</th>
+                            <th>Pico</th>
+                            <th>Danos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trajetosBody">
+                        ${renderTrajetosRows(trajetos)}
+                    </tbody>
+                </table>
+            </section>
+        </section>
+    `;
+
+    // Attach event listeners
+    document.getElementById('backToFleet').addEventListener('click', () => switchView('fleet'));
+}
+
+/**
+ * Render trajetos rows for analytics
+ */
+function renderTrajetosRows(trajetos) {
+    if (!trajetos || trajetos.length === 0) {
+        return '<tr><td colspan="6" class="empty-ranking">Nenhum trajeto registrado</td></tr>';
+    }
+
+    return trajetos.map(t => {
+        const media = t.mediaSuperlotacao ? t.mediaSuperlotacao.toFixed(1) : '0.0';
+        const pico = t.picoSuperlotacao ? t.picoSuperlotacao.toFixed(1) : '0.0';
+        const status = t.mediaSuperlotacao > 20 ? 'high' : t.mediaSuperlotacao > 0 ? 'high' : 'normal';
+        
+        return `
+            <tr>
+                <td><strong>#${t.onibusPrefixo || 'N/A'}</strong></td>
+                <td>${formatDateTime(t.inicioTrajeto)}</td>
+                <td>${t.fimTrajeto ? formatDateTime(t.fimTrajeto) : 'Em andamento'}</td>
+                <td><span class="occupancy-percent ${getStatusClass(t.mediaSuperlotacao)}">${media}%</span></td>
+                <td>${t.picoSuperlotacao?.toFixed(1) || '0.0'}%</td>
+                <td>${t.totalDanos || 0}</td>
+            </tr>
+        `;
+    }).join('');
 }
 
 /**
@@ -686,105 +839,13 @@ function removeToast(id) {
 }
 
 // ========================================
-// Event Handlers
-// ========================================
-
 /**
- * Handle embarque button click
- */
-async function handleEmbarque(event) {
-    const button = event.currentTarget;
-    const busId = button.dataset.busId;
-    const input = document.getElementById(`qty-${busId}`);
-    const quantidade = parseInt(input.value, 10) || 1;
-
-    if (quantidade < 0 || quantidade > CONFIG.MAX_QUANTITY) {
-        showToast('warning', 'Quantidade inválida', `Use um valor entre 0 e ${CONFIG.MAX_QUANTITY}`);
-        return;
-    }
-
-    button.disabled = true;
-    button.innerHTML = '<span class="btn-icon" aria-hidden="true">⏳</span> Processando...';
-
-    try {
-        const updatedBus = await postAction(busId, 'embarque', quantidade);
-        updateBusInState(updatedBus);
-        renderSingleBusUpdate(updatedBus);
-        renderSummaryStats(state.buses);
-        showToast('success', 'Embarque registrado', `${quantidade} passageiro(s) embarcados no ônibus #${updatedBus.prefixo}`);
-    } catch (error) {
-        console.error('[Monitor] Erro no embarque:', error);
-        showToast('error', 'Erro no embarque', error.message || 'Não foi possível registrar o embarque');
-    } finally {
-        button.disabled = false;
-        button.innerHTML = '<span class="btn-icon" aria-hidden="true">+</span> Embarcar';
-    }
-}
-
-/**
- * Handle desembarque button click
- */
-async function handleDesembarque(event) {
-    const button = event.currentTarget;
-    const busId = button.dataset.busId;
-    const input = document.getElementById(`qty-${busId}`);
-    const quantidade = parseInt(input.value, 10) || 1;
-
-    if (quantidade < 0 || quantidade > CONFIG.MAX_QUANTITY) {
-        showToast('warning', 'Quantidade inválida', `Use um valor entre 0 e ${CONFIG.MAX_QUANTITY}`);
-        return;
-    }
-
-    button.disabled = true;
-    button.innerHTML = '<span class="btn-icon" aria-hidden="true">⏳</span> Processando...';
-
-    try {
-        const updatedBus = await postAction(busId, 'desembarque', quantidade);
-        updateBusInState(updatedBus);
-        renderSingleBusUpdate(updatedBus);
-        renderSummaryStats(state.buses);
-        showToast('success', 'Desembarque registrado', `${quantidade} passageiro(s) desembarcaram do ônibus #${updatedBus.prefixo}`);
-    } catch (error) {
-        console.error('[Monitor] Erro no desembarque:', error);
-        showToast('error', 'Erro no desembarque', error.message || 'Não foi possível registrar o desembarque');
-    } finally {
-        button.disabled = false;
-        button.innerHTML = '<span class="btn-icon" aria-hidden="true">-</span> Desembarcar';
-    }
-}
-
-/**
- * Handle detalhes button click
+ * Handle detalhes button click (future use)
  */
 function handleDetalhes(event) {
     const busId = event.currentTarget.dataset.busId;
     state.selectedBusId = busId;
     showToast('info', 'Detalhes', 'Visualização detalhada será implementada na próxima sprint com mapa de paradas.');
-}
-
-/**
- * Attach event listeners to card buttons
- */
-function attachCardEventListeners() {
-    document.querySelectorAll('.btn-embarque').forEach(btn => {
-        btn.replaceWith(btn.cloneNode(true)); // Remove old listeners
-    });
-    document.querySelectorAll('.btn-desembarque').forEach(btn => {
-        btn.replaceWith(btn.cloneNode(true));
-    });
-    document.querySelectorAll('.btn-detalhes').forEach(btn => {
-        btn.replaceWith(btn.cloneNode(true));
-    });
-
-    document.querySelectorAll('.btn-embarque').forEach(btn => {
-        btn.addEventListener('click', handleEmbarque);
-    });
-    document.querySelectorAll('.btn-desembarque').forEach(btn => {
-        btn.addEventListener('click', handleDesembarque);
-    });
-    document.querySelectorAll('.btn-detalhes').forEach(btn => {
-        btn.addEventListener('click', handleDetalhes);
-    });
 }
 
 /**

@@ -64,21 +64,33 @@ class TransporteServiceTest {
     }
 
     @Test
-    void deveRegistrarDanoSuperlotacaoAoAtingirDobroDaCapacidade() {
-        // 80 passageiros + 20 = 100, que excede 2x45=90 -> deve disparar dano
-        Onibus onibus = criarOnibusEmOperacao("1042", "T1 - Estação Canoas / Centro", 45, 80);
+    void deveRegistrarDanoSuperlotacaoAoAtingirTresParadasConsecutivas() {
+        // Capacidade 45, 2x = 90. Iniciar com 85 passageiros.
+        // 1ª parada: +10 = 95 (superlotado, contador=1)
+        // 2ª parada: +10 = 100 (superlotado, contador=2)  
+        // 3ª parada: +10 = 100 (superlotado, contador=3) -> deve ir para reparo
+        Onibus onibus = criarOnibusEmOperacao("1042", "T1 - Estação Canoas / Centro", 45, 85);
 
         when(onibusRepository.findById(1L)).thenReturn(Optional.of(onibus));
         when(onibusRepository.save(any(Onibus.class))).thenAnswer(inv -> inv.getArgument(0));
         when(historicoDanoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        Onibus resultado = transporteService.registrarEmbarque(1L, 20);
+        // 1ª parada: +5 passageiros (90 total = superlotado)
+        Onibus resultado1 = transporteService.registrarEmbarque(1L, 5);
+        assertThat(resultado1.getParadasConsecutivasSuperlotacao()).isEqualTo(1);
+        assertThat(resultado1.getStatus()).isEqualTo(StatusOnibus.EM_OPERACAO);
 
-        // Deve ter disparado dano: passageiros = 0, status = EM_REPARO, contador = 1
-        assertThat(resultado.getPassageirosAtuais()).isEqualTo(0);
-        assertThat(resultado.getStatus()).isEqualTo(StatusOnibus.EM_REPARO);
-        assertThat(resultado.getContadorDanosSuperlotacao()).isEqualTo(1);
-        verify(onibusRepository, times(2)).save(onibus); // Uma para setar no máximo, outra para reparo
+        // 2ª parada: +5 passageiros (95 total = superlotado)
+        Onibus resultado2 = transporteService.registrarEmbarque(1L, 5);
+        assertThat(resultado2.getParadasConsecutivasSuperlotacao()).isEqualTo(2);
+        assertThat(resultado2.getStatus()).isEqualTo(StatusOnibus.EM_OPERACAO);
+
+        // 3ª parada: +5 passageiros (100 total = superlotado, contador >= 3) -> deve ir para reparo
+        Onibus resultado3 = transporteService.registrarEmbarque(1L, 5);
+        assertThat(resultado3.getPassageirosAtuais()).isEqualTo(0);
+        assertThat(resultado3.getStatus()).isEqualTo(StatusOnibus.EM_REPARO);
+        assertThat(resultado3.getContadorDanosSuperlotacao()).isEqualTo(1);
+        verify(onibusRepository, times(5)).save(onibus); // Múltiplas chamadas de save internamente
     }
 
     @Test
@@ -193,18 +205,32 @@ class TransporteServiceTest {
     }
 
     @Test
-    void deveRegistrarDanoSuperlotacaoEColocarEmReparo() {
+    void deveRegistrarDanoSuperlotacaoEColocarEmReparoAposTresParadas() {
+        // Capacidade 45, 2x = 90. Iniciar com 85 passageiros.
+        // 1ª parada: +5 passageiros = 90 (superlotado, contador=1)
+        // 2ª parada: +10 passageiros = 95 (superlotado, contador=2)
+        // 3ª parada: +10 passageiros = 95 (superlotado, contador=3) -> deve disparar dano
         Onibus onibus = criarOnibusEmOperacao("1042", "T1 - Estação Canoas / Centro", 45, 85);
 
         when(onibusRepository.findById(1L)).thenReturn(Optional.of(onibus));
         when(onibusRepository.save(any(Onibus.class))).thenAnswer(inv -> inv.getArgument(0));
         when(historicoDanoRepository.save(any())).thenAnswer(inv -> inv.getArgument(0));
 
-        Onibus resultado = transporteService.registrarEmbarque(1L, 10);
+        // 1ª parada: +5 passageiros (90 total = superlotado)
+        Onibus resultado1 = transporteService.registrarEmbarque(1L, 5);
+        assertThat(resultado1.getParadasConsecutivasSuperlotacao()).isEqualTo(1);
+        assertThat(resultado1.getStatus()).isEqualTo(StatusOnibus.EM_OPERACAO);
 
-        assertThat(resultado.getStatus()).isEqualTo(StatusOnibus.EM_REPARO);
-        assertThat(resultado.getPassageirosAtuais()).isEqualTo(0);
-        assertThat(resultado.getContadorDanosSuperlotacao()).isEqualTo(1);
-        verify(onibusRepository, times(2)).save(onibus); // Duas chamadas: uma para limite, outra para reparo
+        // 2ª parada: +5 passageiros (95 total = superlotado)
+        Onibus resultado2 = transporteService.registrarEmbarque(1L, 5);
+        assertThat(resultado2.getParadasConsecutivasSuperlotacao()).isEqualTo(2);
+        assertThat(resultado2.getStatus()).isEqualTo(StatusOnibus.EM_OPERACAO);
+
+        // 3ª parada: +5 passageiros (100 total = superlotado, contador >= 3) -> deve disparar dano
+        Onibus resultado3 = transporteService.registrarEmbarque(1L, 5);
+        assertThat(resultado3.getStatus()).isEqualTo(StatusOnibus.EM_REPARO);
+        assertThat(resultado3.getPassageirosAtuais()).isEqualTo(0);
+        assertThat(resultado3.getContadorDanosSuperlotacao()).isEqualTo(1);
+        verify(onibusRepository, times(5)).save(onibus); // Múltiplas chamadas de save internamente
     }
 }

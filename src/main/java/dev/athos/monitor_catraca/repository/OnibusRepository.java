@@ -55,4 +55,6 @@ public interface OnibusRepository extends JpaRepository<Onibus, Long> {
     Page<Onibus> findByEmpresaId(Long empresaId, Pageable pageable);
 
     Page<Onibus> findByEmpresaIdAndStatus(Long empresaId, StatusOnibus status, Pageable pageable);
+
+    long countByStatus(StatusOnibus status);
 }

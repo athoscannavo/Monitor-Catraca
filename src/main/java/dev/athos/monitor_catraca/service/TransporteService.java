@@ -8,15 +8,21 @@ import dev.athos.monitor_catraca.repository.HistoricoDanoSuperlotacaoRepository;
 import dev.athos.monitor_catraca.repository.OnibusRepository;
 import dev.athos.monitor_catraca.repository.ParadaRepository;
 import jakarta.persistence.EntityNotFoundException;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.TimeUnit;
 
 @Service
 public class TransporteService {
+
+    private static final Logger log = LoggerFactory.getLogger(TransporteService.class);
 
     private final OnibusRepository onibusRepository;
     private final ParadaRepository paradaRepository;
@@ -55,6 +61,11 @@ public class TransporteService {
         return onibusRepository.countByEmpresaId(empresaId);
     }
 
+    @Transactional(readOnly = true)
+    public long contarAtivosGlobal() {
+        return onibusRepository.countByStatus(StatusOnibus.EM_OPERACAO);
+    }
+
     @Transactional
     public Onibus registrarEmbarque(Long id, int quantidade) {
         if (quantidade < 0) {
@@ -71,26 +82,49 @@ public class TransporteService {
         int capacidadeMaximaComSuperlotacao = onibus.getCapacidadeMaxima() * 2;
         int novaLotacao = onibus.getPassageirosAtuais() + quantidade;
 
-        // Verificar se vai atingir superlotação (2x capacidade)
-        if (novaLotacao >= capacidadeMaximaComSuperlotacao) {
+        // Verificar se vai atingir superlotação (2x capacidade = 120 para capacidade 60)
+        final boolean vaiFicarSuperlotado = novaLotacao >= capacidadeMaximaComSuperlotacao;
+
+        if (vaiFicarSuperlotado) {
             novaLotacao = capacidadeMaximaComSuperlotacao;
             onibus.setPassageirosAtuais(novaLotacao);
+
+            // Incrementar contador de paradas consecutivas com superlotação
+            onibus.incrementarParadasConsecutivasSuperlotacao();
+
+            // Verificar se atingiu 3 paradas consecutivas com superlotação (120 passageiros)
+            if (onibus.getParadasConsecutivasSuperlotacao() >= 3) {
+                onibus.setPassageirosAtuais(capacidadeMaximaComSuperlotacao);
+
+                // Registrar dano por superlotação
+                registrarDanoSuperlotacao(onibus);
+
+                // Colocar em reparo e desembarcar todos
+                colocarEmReparo(onibus);
+
+                // Agendar retorno automático após 30 segundos (para demo)
+                agendarRetornoAutomatico(onibus);
+
+                return onibusRepository.save(onibus);
+            }
+
+            onibus.setPassageirosAtuais(capacidadeMaximaComSuperlotacao);
             onibusRepository.save(onibus);
-            
-            // Registrar dano por superlotação
-            registrarDanoSuperlotacao(onibus);
-            
-            // Colocar em reparo e desembarcar todos
-            colocarEmReparo(onibus);
-            
+
+            // Agendar retorno automático se continuar superlotado
+            agendarRetornoAutomatico(onibus);
+
             return onibusRepository.save(onibus);
         }
 
+        // Se não vai ficar superlotado, resetar contador de paradas consecutivas
+        onibus.resetarParadasConsecutivasSuperlotacao();
+
         onibus.setPassageirosAtuais(novaLotacao);
-        
+
         // Avançar para próxima parada se houver embarque
         avancarParada(onibus);
-        
+
         return onibusRepository.save(onibus);
     }
 
@@ -109,10 +143,15 @@ public class TransporteService {
 
         int novaLotacao = Math.max(0, onibus.getPassageirosAtuais() - quantidade);
         onibus.setPassageirosAtuais(novaLotacao);
-        
+
+        // Se passageiros saíram e não está mais superlotado, resetar contador
+        if (onibus.getPassageirosAtuais() < onibus.getCapacidadeMaxima()) {
+            onibus.resetarParadasConsecutivasSuperlotacao();
+        }
+
         // Avançar para próxima parada se houver desembarque
         avancarParada(onibus);
-        
+
         return onibusRepository.save(onibus);
     }
 
@@ -127,8 +166,8 @@ public class TransporteService {
 
     private void registrarDanoSuperlotacao(Onibus onibus) {
         HistoricoDanoSuperlotacao historico = new HistoricoDanoSuperlotacao(
-                onibus, 
-                onibus.getPassageirosAtuais(), 
+                onibus,
+                onibus.getPassageirosAtuais(),
                 onibus.getCapacidadeMaxima()
         );
         onibus.adicionarHistoricoDano(historico);
@@ -139,10 +178,28 @@ public class TransporteService {
     private void colocarEmReparo(Onibus onibus) {
         onibus.setStatus(StatusOnibus.EM_REPARO);
         onibus.setPassageirosAtuais(0);
+        onibus.resetarParadasConsecutivasSuperlotacao();
+        onibus.resetarTempoEmReparo();
         // Parada atual volta para a primeira
         if (onibus.getParadas() != null && !onibus.getParadas().isEmpty()) {
             onibus.setParadaAtual(onibus.getParadas().get(0));
         }
+    }
+
+    /**
+     * Agenda o retorno automático do ônibus após 30 segundos (para demo)
+     */
+    private void agendarRetornoAutomatico(Onibus onibus) {
+        // Em produção, isso seria um scheduler separado ou event-driven
+        // Para demo, usamos um scheduler simples
+        CompletableFuture.delayedExecutor(30, TimeUnit.SECONDS)
+            .execute(() -> {
+                try {
+                    repararOnibus(onibus.getId());
+                } catch (Exception e) {
+                    log.warn("Erro ao retornar ônibus {} do reparo automático: {}", onibus.getPrefixo(), e.getMessage());
+                }
+            });
     }
 
     @Transactional
@@ -154,18 +211,16 @@ public class TransporteService {
             throw new IllegalStateException("Ônibus não está aguardando início. Status atual: " + onibus.getStatus().getDescricao());
         }
 
-        // Verificar limite de ônibus ativos na empresa
-        if (onibus.getEmpresa() != null) {
-            long ativos = contarAtivosPorEmpresa(onibus.getEmpresa().getId());
-            if (ativos >= onibus.getEmpresa().getLimiteOnibusAtivos()) {
-                throw new IllegalStateException("Limite de ônibus ativos atingido para esta empresa (máx: " + onibus.getEmpresa().getLimiteOnibusAtivos() + ")");
-            }
+        // Usar empresa padrão única (sem limite por empresa)
+        long ativos = contarAtivosGlobal();
+        if (ativos >= 200) { // Limite global de 200 ônibus
+            throw new IllegalStateException("Limite global de ônibus ativos atingido (máx: 200)");
         }
 
         onibus.setStatus(StatusOnibus.EM_OPERACAO);
         onibus.setMinutosEmOperacao(0);
         onibus.setTotalPassageirosMinuto(BigDecimal.ZERO);
-        
+
         // Definir primeira parada como atual
         if (onibus.getParadas() != null && !onibus.getParadas().isEmpty()) {
             onibus.setParadaAtual(onibus.getParadas().get(0));
@@ -181,7 +236,7 @@ public class TransporteService {
 
         onibus.setStatus(StatusOnibus.MANUTENCAO);
         onibus.setPassageirosAtuais(0);
-        
+
         return onibusRepository.save(onibus);
     }
 
@@ -196,7 +251,7 @@ public class TransporteService {
 
         onibus.setStatus(StatusOnibus.AGUARDANDO_INICIO);
         onibus.setPassageirosAtuais(0);
-        
+
         return onibusRepository.save(onibus);
     }
 
@@ -211,7 +266,7 @@ public class TransporteService {
 
         onibus.setStatus(StatusOnibus.AGUARDANDO_INICIO);
         onibus.setPassageirosAtuais(0);
-        
+
         // Voltar para primeira parada
         if (onibus.getParadas() != null && !onibus.getParadas().isEmpty()) {
             onibus.setParadaAtual(onibus.getParadas().get(0));
