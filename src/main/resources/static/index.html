@@ -15,6 +15,14 @@
 
     <header class="header" role="banner">
         <div class="header-content">
+            <!-- Botão Home (casinha) - sempre visível no canto superior esquerdo -->
+            <button class="btn-home" id="btnHome" aria-label="Página inicial" title="Página inicial">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
+                    <polyline points="9 22 9 12 15 12 15 22"></polyline>
+                </svg>
+            </button>
+
             <div class="header-brand">
                 <div class="logo" aria-hidden="true">
                     <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -53,6 +61,37 @@
                 </div>
             </div>
 
+            <!-- Navegação entre views -->
+            <nav class="header-nav" role="navigation" aria-label="Navegação entre páginas">
+                <button class="nav-btn" id="navFleet" data-view="fleet" aria-label="Frota" title="Frota Monitorada">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v3"></path>
+                        <path d="M18 16V8a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v8"></path>
+                        <path d="M2 20h20"></path>
+                        <path d="M8 16h8"></path>
+                    </svg>
+                    <span class="nav-btn-text">Frota</span>
+                </button>
+                <button class="nav-btn" id="navReports" data-view="reports" aria-label="Relatórios" title="Relatórios & Rankings">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                        <polyline points="14 2 14 8 20 8"></polyline>
+                        <line x1="16" y1="13" x2="8" y2="13"></line>
+                        <line x1="16" y1="17" x2="8" y2="17"></line>
+                        <polyline points="10 9 9 9 8 9"></polyline>
+                    </svg>
+                    <span class="nav-btn-text">Relatórios</span>
+                </button>
+                <button class="nav-btn" id="navAnalytics" data-view="analytics" aria-label="Análise" title="Análise de Superlotação">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <line x1="18" y1="20" x2="18" y2="10"></line>
+                        <line x1="12" y1="20" x2="12" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                    </svg>
+                    <span class="nav-btn-text">Análise</span>
+                </button>
+            </nav>
+
             <div class="header-live" role="status" aria-live="polite" aria-label="Status da conexão">
                 <span class="live-indicator" id="liveIndicator">
                     <span class="live-dot" aria-hidden="true"></span>
@@ -64,7 +103,8 @@
     </header>
 
     <main class="main" role="main">
-        <section class="fleet-section" aria-labelledby="fleet-title">
+        <!-- View Frota -->
+        <section class="view fleet-view" id="viewFleet" aria-labelledby="fleet-title" role="region">
             <div class="section-header">
                 <h2 id="fleet-title">Frota Monitorada</h2>
                 <span class="fleet-count" id="fleetCount">0 ônibus</span>
@@ -79,6 +119,83 @@
                 <p>Nenhum ônibus cadastrado na frota.</p>
                 <small>Verifique se a API está respondendo em <code>/api/onibus</code></small>
             </div>
+        </section>
+
+        <!-- View Relatórios -->
+        <section class="view reports-view" id="viewReports" aria-labelledby="reports-title" role="region" hidden>
+            <div class="section-header">
+                <h2 id="reports-title">Relatórios & Rankings</h2>
+            </div>
+
+            <div class="reports-summary" id="reportsSummary">
+                <!-- Cards de resumo serão renderizados aqui -->
+            </div>
+
+            <div class="reports-tabs" role="tablist" id="reportsTabs">
+                <button class="tab-btn" data-tab="danos" role="tab" aria-selected="true">🔴 Por Danos</button>
+                <button class="tab-btn" data-tab="passageiros-minuto" role="tab">📈 Passageiros/Min</button>
+                <button class="tab-btn" data-tab="alfabetico" role="tab">🔤 Alfabético</button>
+                <button class="tab-btn" data-tab="id" role="tab">🔢 Por ID</button>
+                <button class="tab-btn" data-tab="paradas" role="tab">🚏 Por Paradas</button>
+            </div>
+
+            <div class="ranking-table-container">
+                <table class="ranking-table" role="table">
+                    <thead>
+                        <tr>
+                            <th>Posição</th>
+                            <th>Prefixo</th>
+                            <th>Linha</th>
+                            <th>Status</th>
+                            <th>Valor</th>
+                            <th>Passageiros</th>
+                            <th>Capacidade</th>
+                            <th>Ocupação</th>
+                            <th>Parada Atual</th>
+                        </tr>
+                    </thead>
+                    <tbody id="rankingBody">
+                        <!-- Linhas do ranking serão renderizadas aqui -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- View Análise -->
+        <section class="view analytics-view" id="viewAnalytics" aria-labelledby="analytics-title" role="region" hidden>
+            <div class="section-header">
+                <h2 id="analytics-title">Análise de Superlotação</h2>
+            </div>
+
+            <div class="stats-grid" id="analyticsStats">
+                <!-- Cards de estatísticas globais -->
+            </div>
+
+            <section class="paradas-criticas">
+                <h3>Paradas Críticas (Mais Danos)</h3>
+                <div class="paradas-chart" id="paradasChart">
+                    <!-- Gráfico de barras das paradas críticas -->
+                </div>
+            </section>
+
+            <section class="trajetos-historico">
+                <h3>Histórico de Trajetos</h3>
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th>Ônibus</th>
+                            <th>Início</th>
+                            <th>Fim</th>
+                            <th>Média Superlotação</th>
+                            <th>Pico</th>
+                            <th>Danos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trajetosBody">
+                        <!-- Linhas do histórico -->
+                    </tbody>
+                </table>
+            </section>
         </section>
     </main>
 

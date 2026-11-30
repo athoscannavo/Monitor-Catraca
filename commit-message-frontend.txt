@@ -1,0 +1,42 @@
+feat(frontend): atualiza frontend para nova API com DTOs, relatórios, rankings e status visual
+
+**Frontend (app.js, styles.css, index.html)**
+- Reescrito `app.js` para consumir DTOs da nova API (`OnibusResponseDTO`, `EmpresaResponseDTO`)
+- Adicionada view de **Relatórios & Rankings** acessível por botão no header
+  - Abas: Por Danos, Passageiros/Min, Alfabético, Por ID, Por Paradas
+  - Tabela com ordenação, status badge, ocupação, parada atual, média/min
+  - Cards de resumo: ônibus ativos/total, limite do programa (200)
+  - Botão "Voltar à Frota" (ESC também funciona)
+- Cards de ônibus atualizados:
+  - Status badge colorido (Em Operação=verde, Em Reparo=dourado pulsante, Aguardando=ciano, Parado=cinza, Manutenção=vermelho)
+  - Badge de dano quando contador > 0
+  - Seção de paradas: parada atual (nome, ordem/total), média/min, tempo de operação
+  - Botões Embarcar/Desembarcar/Detalhes desabilitados quando não EM_OPERACAO
+  - Badge SUPERLOTADO pulsante quando > 100%
+- Polling 5s com indicador "AO VIVO" pulsante + horário última sincronização
+- Toasts de sucesso/erro/aviso/info com auto-close
+- Skeletons de loading durante primeira carga
+- Suporte a teclado: R = refresh, ESC = voltar da view relatórios
+
+**Styles (styles.css)**
+- Status badges: `.status-operando` (verde), `.status-reparo` (dourado pulsante), `.status-aguardando` (ciano), `.status-parado` (cinza), `.status-manutencao` (vermelho)
+- Damage badge dourado pulsante
+- Card `.em-reparo` com opacity reduzida e glow dourado
+- Seção `.card-stops` com parada atual, média/min, tempo operação
+- Seção completa de relatórios: tabs, tabela ranking, cards resumo
+- Tabela ranking com sticky header, hover, colunas: posição, prefixo, linha, status, valor ranking, passageiros, capacidade, ocupação, parada atual
+- Botão `.btn-info` (ciano) para detalhes
+
+**Backend fixes**
+- `EmpresaResponseDTO`: remove chamadas lazy (`getOnibusAtivosCount()`, `getOnibusTotalCount()`), adiciona factory `fromEntityWithCounts()`
+- `EmpresaController`: injeta `TransporteService`, usa contadores do service
+- `OnibusRepository`: adiciona `LEFT JOIN FETCH o.paradaAtual` em TODAS queries customizadas (rankings, por empresa, por status)
+- `@JsonIgnore` em `Empresa.onibus` e `Empresa.getOnibus()` para evitar lazy loading na serialização
+
+**API endpoints funcionando**
+- GET `/api/onibus` - frota com DTOs
+- GET `/api/onibus/empresa/{id}` - frota por empresa
+- GET `/api/onibus/empresa/{id}/contadores` - ativos/total/limites
+- GET `/api/onibus/empresa/{id}/ranking/{danos|passageiros-minuto|alfabetico|id|paradas}`
+- GET `/api/empresas` - empresas com contadores
+- POST `/api/onibus/{id}/embarque|desembarque|iniciar|reparar|manutencao|retornar-manutencao`

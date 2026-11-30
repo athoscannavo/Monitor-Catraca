@@ -594,17 +594,45 @@ function renderRankingRows(data) {
 }
 
 /**
- * Switch between fleet and reports view
+ * Switch between fleet, reports, and analytics views
  */
 function switchView(view) {
     state.currentView = view;
+
+    // Update nav button active states
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+    });
+
+    // Hide all views
+    document.querySelectorAll('.view').forEach(v => {
+        v.classList.remove('active');
+        v.hidden = true;
+    });
+
+    // Show selected view
+    const targetView = document.getElementById(`view${view.charAt(0).toUpperCase() + view.slice(1)}`);
+    if (targetView) {
+        targetView.classList.add('active');
+        targetView.hidden = false;
+    }
+
+    // Render content based on view
     if (view === 'fleet') {
-        // Re-render fleet grid
         renderFleetGrid(state.buses);
         renderSummaryStats(state.buses);
     } else if (view === 'reports') {
         renderReportsView();
+    } else if (view === 'analytics') {
+        renderAnalyticsView();
     }
+}
+
+/**
+ * Go to home view (fleet)
+ */
+function goHome() {
+    switchView('fleet');
 }
 
 // ========================================
@@ -993,6 +1021,9 @@ async function init() {
     // Handle page unload
     window.addEventListener('beforeunload', stopPolling);
 
+    // Navigation event listeners
+    setupNavigation();
+
     // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
         // R key to force refresh
@@ -1000,13 +1031,34 @@ async function init() {
             e.preventDefault();
             pollOnce();
         }
-        // Escape to go back to fleet from reports
-        if (e.key === 'Escape' && state.currentView === 'reports') {
+        // Escape to go back to fleet from reports/analytics
+        if (e.key === 'Escape' && state.currentView !== 'fleet') {
             switchView('fleet');
         }
     });
 
     console.log('[Monitor Catraca] Pronto!');
+}
+
+/**
+ * Setup navigation event listeners
+ */
+function setupNavigation() {
+    // Home button
+    const btnHome = document.getElementById('btnHome');
+    if (btnHome) {
+        btnHome.addEventListener('click', goHome);
+    }
+
+    // Nav buttons
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            const view = btn.dataset.view;
+            if (view) {
+                switchView(view);
+            }
+        });
+    });
 }
 
 // ========================================
@@ -1025,5 +1077,6 @@ window.MonitorCatraca = {
     pollOnce,
     showToast,
     switchView,
+    goHome,
     CONFIG
 };
