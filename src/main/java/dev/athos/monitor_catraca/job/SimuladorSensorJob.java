@@ -166,4 +166,21 @@ public class SimuladorSensorJob {
             }
         }
     }
+
+    // A cada 10 segundos: incrementar tempo de reparo dos ônibus em EM_REPARO
+    @Scheduled(fixedRate = 10000)
+    public void incrementarTempoReparo() {
+        List<Onibus> emReparo = transporteService.listarTodos().stream()
+                .filter(o -> o.getStatus() == StatusOnibus.EM_REPARO)
+                .toList();
+
+        for (Onibus onibus : emReparo) {
+            try {
+                onibus.incrementarTempoEmReparo();
+                transporteService.salvar(onibus);
+            } catch (Exception e) {
+                log.warn("Erro ao incrementar tempo de reparo do ônibus {}: {}", onibus.getPrefixo(), e.getMessage());
+            }
+        }
+    }
 }

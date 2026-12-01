@@ -156,6 +156,13 @@ public class TransporteService {
             Parada proxima = onibus.getProximaParada();
             if (proxima != null) {
                 onibus.setParadaAtual(proxima);
+            } else {
+                // Chegou na última parada - desembarcar todos os passageiros
+                if (onibus.getPassageirosAtuais() > 0) {
+                    onibus.setPassageirosAtuais(0);
+                    log.info("Ônibus {} chegou na última parada ({}). Todos os passageiros desembarcaram.", 
+                            onibus.getPrefixo(), onibus.getParadaAtual().getNome());
+                }
             }
         }
     }
@@ -294,6 +301,11 @@ public class TransporteService {
     @Transactional(readOnly = true)
     public Optional<Onibus> buscarPorId(Long id) {
         return onibusRepository.findById(id);
+    }
+
+    @Transactional
+    public Onibus salvar(Onibus onibus) {
+        return onibusRepository.save(onibus);
     }
 
     @Transactional(readOnly = true)
