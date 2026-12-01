@@ -182,7 +182,7 @@ public class TransporteService {
         onibus.setStatus(StatusOnibus.EM_REPARO);
         onibus.setPassageirosAtuais(0);
         onibus.resetarParadasConsecutivasSuperlotacao();
-        onibus.resetarTempoEmReparo();
+        onibus.iniciarContagemReparo(); // Inicia timestamp de reparo
         // Parada atual volta para a primeira
         if (onibus.getParadas() != null && !onibus.getParadas().isEmpty()) {
             onibus.setParadaAtual(onibus.getParadas().get(0));
@@ -289,6 +289,7 @@ public class TransporteService {
 
         onibus.setStatus(StatusOnibus.AGUARDANDO_INICIO);
         onibus.setPassageirosAtuais(0);
+        onibus.resetarTempoEmReparo(); // Reseta tempo e timestamp de reparo
 
         // Voltar para primeira parada
         if (onibus.getParadas() != null && !onibus.getParadas().isEmpty()) {

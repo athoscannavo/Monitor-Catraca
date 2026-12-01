@@ -1,0 +1,3236 @@
+[INFO] Scanning for projects...
+[INFO] Loaded 24703 auto-discovered prefixes for remote repository central (prefixes-central.txt)
+[INFO] 
+[INFO] ---------------------< dev.athos:monitor-catraca >----------------------
+[INFO] Building  0.0.1-SNAPSHOT
+[INFO]   from pom.xml
+[INFO] --------------------------------[ jar ]---------------------------------
+[INFO] 
+[INFO] >>> spring-boot:4.2.0:run (default-cli) > test-compile @ monitor-catraca >>>
+[INFO] Loaded 24703 auto-discovered prefixes for remote repository maven-central (prefixes-maven-central.txt)
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to flyway-community-db-support (https://maven.pkg.github.com/flyway/flyway-community-db-support): HTTP Status: 401
+[WARNING] Could not transfer metadata /.meta/prefixes.txt from/to MavenFeed (https://red-gate.pkgs.visualstudio.com/MavenFeed/_packaging/MavenFeed/maven/v1/): HTTP Status: 401
+[INFO] 
+[INFO] --- resources:3.5.0:resources (default-resources) @ monitor-catraca ---
+[INFO] Copying 1 resource from src\main\resources to target\classes
+[INFO] Copying 9 resources from src\main\resources to target\classes
+[INFO] 
+[INFO] --- compiler:3.16.0:compile (default-compile) @ monitor-catraca ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] --- resources:3.5.0:testResources (default-testResources) @ monitor-catraca ---
+[INFO] skip non existing resourceDirectory C:\Users\athos\Documents\Reposit�rio Athos\Monitor-Catraca\src\test\resources
+[INFO] 
+[INFO] --- compiler:3.16.0:testCompile (default-testCompile) @ monitor-catraca ---
+[INFO] Nothing to compile - all classes are up to date.
+[INFO] 
+[INFO] <<< spring-boot:4.2.0:run (default-cli) < test-compile @ monitor-catraca <<<
+[INFO] 
+[INFO] 
+[INFO] --- spring-boot:4.2.0:run (default-cli) @ monitor-catraca ---
+[INFO] Attaching agents: []
+
+  .   ____          _            __ _ _
+ /\\ / ___'_ __ _ _(_)_ __  __ _ \ \ \ \
+( ( )\___ | '_ | '_| | '_ \/ _` | \ \ \ \
+ \\/  ___)| |_)| | | | | || (_| |  ) ) ) )
+  '  |____| .__|_| |_|_| |_\__, | / / / /
+ =========|_|==============|___/=/_/_/_/
+
+ :: Spring Boot ::                (v4.2.0)
+
+2026-12-01T11:41:45.587-03:00  INFO 30500 --- [monitor-catraca] [           main] d.a.m.MonitorCatracaApplication          : Starting MonitorCatracaApplication using Java 25.0.4.1 with PID 30500 (C:\Users\athos\Documents\Repositório Athos\Monitor-Catraca\target\classes started by athos in C:\Users\athos\Documents\Repositório Athos\Monitor-Catraca)
+2026-12-01T11:41:45.591-03:00  INFO 30500 --- [monitor-catraca] [           main] d.a.m.MonitorCatracaApplication          : No active profile set, falling back to 1 default profile: "default"
+2026-12-01T11:41:45.667-03:00  INFO 30500 --- [monitor-catraca] [           main] .s.b.d.c.l.DockerComposeLifecycleManager : Using Docker Compose file C:\Users\athos\Documents\Repositório Athos\Monitor-Catraca\compose.yaml
+2026-12-01T11:41:46.806-03:00  INFO 30500 --- [monitor-catraca] [           main] .s.b.d.c.l.DockerComposeLifecycleManager : There are already Docker Compose services running, skipping startup
+2026-12-01T11:41:47.638-03:00  INFO 30500 --- [monitor-catraca] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-01T11:41:47.716-03:00  INFO 30500 --- [monitor-catraca] [           main] .s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 69 ms. Found 6 JPA repository interfaces.
+2026-12-01T11:41:48.223-03:00  INFO 30500 --- [monitor-catraca] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat initialized with port 8080 (http)
+2026-12-01T11:41:48.239-03:00  INFO 30500 --- [monitor-catraca] [           main] o.apache.catalina.core.StandardService   : Starting service [Tomcat]
+2026-12-01T11:41:48.239-03:00  INFO 30500 --- [monitor-catraca] [           main] o.apache.catalina.core.StandardEngine    : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-01T11:41:48.303-03:00  INFO 30500 --- [monitor-catraca] [           main] b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 1274 ms
+2026-12-01T11:41:48.666-03:00  INFO 30500 --- [monitor-catraca] [           main] org.flywaydb.core.FlywayExecutor         : Database: jdbc:postgresql://127.0.0.1:5433/monitor_catraca?ApplicationName=monitor-catraca (PostgreSQL 17.12)
+2026-12-01T11:41:48.751-03:00  INFO 30500 --- [monitor-catraca] [           main] o.f.core.internal.command.DbValidate     : Successfully validated 6 migrations (execution time 00:00.037s)
+2026-12-01T11:41:48.794-03:00  INFO 30500 --- [monitor-catraca] [           main] o.f.core.internal.command.DbMigrate      : Current version of schema "public": 6
+2026-12-01T11:41:48.799-03:00  INFO 30500 --- [monitor-catraca] [           main] o.f.core.internal.command.DbMigrate      : Schema "public" is up to date. No migration necessary.
+2026-12-01T11:41:48.918-03:00  INFO 30500 --- [monitor-catraca] [           main] org.hibernate.orm.jpa                    : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-01T11:41:48.971-03:00  INFO 30500 --- [monitor-catraca] [           main] org.hibernate.orm.core                   : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-01T11:41:49.423-03:00  INFO 30500 --- [monitor-catraca] [           main] o.s.o.j.p.SpringPersistenceUnitInfo      : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-01T11:41:49.457-03:00  INFO 30500 --- [monitor-catraca] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Starting...
+2026-12-01T11:41:49.487-03:00  INFO 30500 --- [monitor-catraca] [           main] com.zaxxer.hikari.pool.HikariPool        : HikariPool-1 - Added connection org.postgresql.jdbc.PgConnection@4df13dd0
+2026-12-01T11:41:49.489-03:00  INFO 30500 --- [monitor-catraca] [           main] com.zaxxer.hikari.HikariDataSource       : HikariPool-1 - Start completed.
+2026-12-01T11:41:49.559-03:00  INFO 30500 --- [monitor-catraca] [           main] org.hibernate.orm.connections.pooling    : HHH10001005: Database info:
+	Database JDBC URL [jdbc:postgresql://127.0.0.1:5433/monitor_catraca?ApplicationName=monitor-catraca]
+	Database driver: PostgreSQL JDBC Driver
+	Database dialect: PostgreSQLDialect
+	Database version: 17.12
+	Default catalog/schema: monitor_catraca/public
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: none
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-01T11:41:50.731-03:00  INFO 30500 --- [monitor-catraca] [           main] org.hibernate.orm.core                   : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-01T11:41:50.804-03:00  INFO 30500 --- [monitor-catraca] [           main] j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-01T11:41:50.878-03:00  INFO 30500 --- [monitor-catraca] [           main] o.s.d.j.r.query.QueryEnhancerFactories   : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-01T11:41:51.653-03:00  INFO 30500 --- [monitor-catraca] [           main] o.s.b.w.a.WelcomePageHandlerMapping      : Adding welcome page: class path resource [static/index.html]
+2026-12-01T11:41:52.152-03:00  INFO 30500 --- [monitor-catraca] [           main] o.s.boot.tomcat.TomcatWebServer          : Tomcat started on port 8080 (http) with context path '/'
+2026-12-01T11:41:52.160-03:00  INFO 30500 --- [monitor-catraca] [           main] d.a.m.MonitorCatracaApplication          : Started MonitorCatracaApplication in 7.055 seconds (process running for 7.565)
+2026-12-01T11:41:52.261-03:00  INFO 30500 --- [monitor-catraca] [nio-8080-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/]       : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-01T11:41:52.262-03:00  INFO 30500 --- [monitor-catraca] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Initializing Servlet 'dispatcherServlet'
+2026-12-01T11:41:52.264-03:00  INFO 30500 --- [monitor-catraca] [nio-8080-exec-1] o.s.web.servlet.DispatcherServlet        : Completed initialization in 2 ms
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.status=?
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+2026-12-01T11:41:52.314-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.service.TransporteService          : Encontrados 1 ônibus em reparo. Verificando se devem retornar ao serviço...
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+2026-12-01T11:41:52.597-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [EMBARQUE] #1042 N. 1: +2 passageiros | Total: 10/60 | Parada: Parada 12 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version,
+        dpp1_0.onibus_id,
+        dpp1_0.id,
+        dpp1_0.capacidade_maxima,
+        dpp1_0.data_hora,
+        dpp1_0.parada_id,
+        dpp1_0.passageiros_no_momento 
+    from
+        onibus o1_0 
+    left join
+        historico_danos_por_parada dpp1_0 
+            on o1_0.id=dpp1_0.onibus_id 
+    where
+        o1_0.id=? 
+    order by
+        dpp1_0.data_hora desc
+Hibernate: 
+    select
+        t1_0.onibus_id,
+        t1_0.id,
+        t1_0.distancia_percorrida,
+        t1_0.fim_trajeto,
+        t1_0.inicio_trajeto,
+        t1_0.media_superlotacao,
+        t1_0.pico_superlotacao,
+        t1_0.total_danos 
+    from
+        estatisticas_trajeto t1_0 
+    where
+        t1_0.onibus_id=? 
+    order by
+        t1_0.inicio_trajeto desc
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    select
+        hd1_0.onibus_id,
+        hd1_0.id,
+        hd1_0.acao_tomada,
+        hd1_0.capacidade_maxima,
+        hd1_0.data_hora,
+        hd1_0.passageiros_no_momento 
+    from
+        historico_danos_superlotacao hd1_0 
+    where
+        hd1_0.onibus_id=? 
+    order by
+        hd1_0.data_hora desc
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+2026-12-01T11:41:54.679-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [DESEMBARQUE] #1042 N. 1: -2 passageiros | Total: 8/60 | Parada: Parada 13 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+2026-12-01T11:41:57.171-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.service.TransporteService          : Ônibus 5001 N. 1 chegou na última parada (Parada 15). Todos os passageiros desembarcaram.
+2026-12-01T11:41:57.174-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [EMBARQUE] #5001 N. 1: +14 passageiros | Total: 0/60 | Parada: Parada 15 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+2026-12-01T11:41:59.677-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [DESEMBARQUE] #5003 N. 1: -3 passageiros | Total: 18/60 | Parada: Parada 10 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+2026-12-01T11:42:02.177-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [EMBARQUE] #5101 N. 1: +8 passageiros | Total: 8/60 | Parada: Parada 2 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version,
+        dpp1_0.onibus_id,
+        dpp1_0.id,
+        dpp1_0.capacidade_maxima,
+        dpp1_0.data_hora,
+        dpp1_0.parada_id,
+        dpp1_0.passageiros_no_momento 
+    from
+        onibus o1_0 
+    left join
+        historico_danos_por_parada dpp1_0 
+            on o1_0.id=dpp1_0.onibus_id 
+    where
+        o1_0.id=? 
+    order by
+        dpp1_0.data_hora desc
+Hibernate: 
+    select
+        t1_0.onibus_id,
+        t1_0.id,
+        t1_0.distancia_percorrida,
+        t1_0.fim_trajeto,
+        t1_0.inicio_trajeto,
+        t1_0.media_superlotacao,
+        t1_0.pico_superlotacao,
+        t1_0.total_danos 
+    from
+        estatisticas_trajeto t1_0 
+    where
+        t1_0.onibus_id=? 
+    order by
+        t1_0.inicio_trajeto desc
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    select
+        hd1_0.onibus_id,
+        hd1_0.id,
+        hd1_0.acao_tomada,
+        hd1_0.capacidade_maxima,
+        hd1_0.data_hora,
+        hd1_0.passageiros_no_momento 
+    from
+        historico_danos_superlotacao hd1_0 
+    where
+        hd1_0.onibus_id=? 
+    order by
+        hd1_0.data_hora desc
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+2026-12-01T11:42:04.676-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [DESEMBARQUE] #5101 N. 1: -10 passageiros | Total: 0/60 | Parada: Parada 3 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+2026-12-01T11:42:07.177-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [EMBARQUE] #5030 N. 1: +15 passageiros | Total: 15/60 | Parada: Parada 8 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+2026-12-01T11:42:09.676-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [DESEMBARQUE] #5200 N. 1: -0 passageiros | Total: 7/60 | Parada: Parada 8 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+2026-12-01T11:42:12.174-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [EMBARQUE] #5200 N. 1: +13 passageiros | Total: 20/60 | Parada: Parada 9 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version,
+        dpp1_0.onibus_id,
+        dpp1_0.id,
+        dpp1_0.capacidade_maxima,
+        dpp1_0.data_hora,
+        dpp1_0.parada_id,
+        dpp1_0.passageiros_no_momento 
+    from
+        onibus o1_0 
+    left join
+        historico_danos_por_parada dpp1_0 
+            on o1_0.id=dpp1_0.onibus_id 
+    where
+        o1_0.id=? 
+    order by
+        dpp1_0.data_hora desc
+Hibernate: 
+    select
+        t1_0.onibus_id,
+        t1_0.id,
+        t1_0.distancia_percorrida,
+        t1_0.fim_trajeto,
+        t1_0.inicio_trajeto,
+        t1_0.media_superlotacao,
+        t1_0.pico_superlotacao,
+        t1_0.total_danos 
+    from
+        estatisticas_trajeto t1_0 
+    where
+        t1_0.onibus_id=? 
+    order by
+        t1_0.inicio_trajeto desc
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    select
+        hd1_0.onibus_id,
+        hd1_0.id,
+        hd1_0.acao_tomada,
+        hd1_0.capacidade_maxima,
+        hd1_0.data_hora,
+        hd1_0.passageiros_no_momento 
+    from
+        historico_danos_superlotacao hd1_0 
+    where
+        hd1_0.onibus_id=? 
+    order by
+        hd1_0.data_hora desc
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+2026-12-01T11:42:14.674-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [DESEMBARQUE] #1042 N. 1: -6 passageiros | Total: 2/60 | Parada: Parada 14 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+2026-12-01T11:42:17.180-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [EMBARQUE] #5202 N. 1: +6 passageiros | Total: 30/60 | Parada: Parada 7 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+2026-12-01T11:42:18.394-03:00 ERROR 30500 --- [monitor-catraca] [nio-8080-exec-7] o.a.c.c.C.[.[.[/].[dispatcherServlet]    : Servlet.service() for servlet [dispatcherServlet] in context with path [] threw exception [Request processing failed: org.hibernate.LazyInitializationException: Could not initialize proxy [dev.athos.monitor_catraca.model.Parada#316] - no session] with root cause
+
+org.hibernate.LazyInitializationException: Could not initialize proxy [dev.athos.monitor_catraca.model.Parada#316] - no session
+	at org.hibernate.proxy.AbstractLazyInitializer.initialize(AbstractLazyInitializer.java:178) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
+	at org.hibernate.proxy.AbstractLazyInitializer.getImplementation(AbstractLazyInitializer.java:348) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
+	at org.hibernate.proxy.pojo.bytebuddy.ByteBuddyInterceptor.call(ByteBuddyInterceptor.java:45) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
+	at org.hibernate.proxy.pojo.BasicLazyInitializer.invoke(BasicLazyInitializer.java:88) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
+	at org.hibernate.proxy.pojo.bytebuddy.ByteBuddyInterceptor.intercept(ByteBuddyInterceptor.java:40) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
+	at org.hibernate.proxy.ProxyConfiguration$InterceptorDispatcher.intercept(ProxyConfiguration.java:95) ~[hibernate-core-7.4.15.Final.jar:7.4.15.Final]
+	at dev.athos.monitor_catraca.model.Parada$HibernateProxy.getNome(Unknown Source) ~[classes/:na]
+	at dev.athos.monitor_catraca.dto.OnibusResponseDTO.fromEntity(OnibusResponseDTO.java:54) ~[classes/:na]
+	at java.base/java.util.Optional.map(Optional.java:260) ~[na:na]
+	at dev.athos.monitor_catraca.controller.OnibusController.buscarPorId(OnibusController.java:60) ~[classes/:na]
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:104) ~[na:na]
+	at java.base/java.lang.reflect.Method.invoke(Method.java:565) ~[na:na]
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:252) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:184) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:938) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:857) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:86) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1001) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at org.springframework.web.servlet.FrameworkServlet.doGet(FrameworkServlet.java:890) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:622) ~[tomcat-embed-core-11.0.27.jar:6.1]
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:872) ~[spring-webmvc-7.1.0.jar:7.1.0]
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710) ~[tomcat-embed-core-11.0.27.jar:6.1]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:132) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:59) ~[tomcat-embed-websocket-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116) ~[spring-web-7.1.0.jar:7.1.0]
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:164) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:540) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:86) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:71) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:347) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:411) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:71) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1308) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:2202) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:74) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:947) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:481) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:74) ~[tomcat-embed-core-11.0.27.jar:11.0.27]
+	at java.base/java.lang.Thread.run(Thread.java:1474) ~[na:na]
+
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?
+2026-12-01T11:42:19.676-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [DESEMBARQUE] #1042 N. 1: -5 passageiros | Total: 0/60 | Parada: Parada 15 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.status=?
+2026-12-01T11:42:22.162-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.service.TransporteService          : Encontrados 1 ônibus em reparo. Verificando se devem retornar ao serviço...
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    where
+        o1_0.id=?
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+2026-12-01T11:42:22.171-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.service.TransporteService          : Ônibus 5401 N. 1 chegou na última parada (Parada 15). Todos os passageiros desembarcaram.
+2026-12-01T11:42:22.173-03:00  INFO 30500 --- [monitor-catraca] [   scheduling-1] d.a.m.job.SimuladorSensorJob             : [EMBARQUE] #5401 N. 1: +14 passageiros | Total: 0/60 | Parada: Parada 15 | Status: Em Operação
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        pa1_0.id,
+        pa1_0.created_at,
+        pa1_0.latitude,
+        pa1_0.longitude,
+        pa1_0.nome,
+        pa1_0.onibus_id,
+        pa1_0.ordem,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version 
+    from
+        onibus o1_0 
+    left join
+        paradas pa1_0 
+            on pa1_0.id=o1_0.parada_atual_id 
+    order by
+        o1_0.prefixo
+Hibernate: 
+    select
+        o1_0.id,
+        o1_0.capacidade_maxima,
+        o1_0.contador_danos_superlotacao,
+        o1_0.empresa_id,
+        o1_0.linha,
+        o1_0.minutos_em_operacao,
+        o1_0.numero_ordem_linha,
+        o1_0.parada_atual_id,
+        o1_0.paradas_consecutivas_superlotacao,
+        o1_0.passageiros_atuais,
+        o1_0.prefixo,
+        o1_0.reparo_inicio_em,
+        o1_0.status,
+        o1_0.tempo_em_reparo_segundos,
+        o1_0.total_passageiros_minuto,
+        o1_0.ultima_atualizacao,
+        o1_0.version,
+        dpp1_0.onibus_id,
+        dpp1_0.id,
+        dpp1_0.capacidade_maxima,
+        dpp1_0.data_hora,
+        dpp1_0.parada_id,
+        dpp1_0.passageiros_no_momento 
+    from
+        onibus o1_0 
+    left join
+        historico_danos_por_parada dpp1_0 
+            on o1_0.id=dpp1_0.onibus_id 
+    where
+        o1_0.id=? 
+    order by
+        dpp1_0.data_hora desc
+Hibernate: 
+    select
+        t1_0.onibus_id,
+        t1_0.id,
+        t1_0.distancia_percorrida,
+        t1_0.fim_trajeto,
+        t1_0.inicio_trajeto,
+        t1_0.media_superlotacao,
+        t1_0.pico_superlotacao,
+        t1_0.total_danos 
+    from
+        estatisticas_trajeto t1_0 
+    where
+        t1_0.onibus_id=? 
+    order by
+        t1_0.inicio_trajeto desc
+Hibernate: 
+    select
+        p1_0.onibus_id,
+        p1_0.id,
+        p1_0.created_at,
+        p1_0.latitude,
+        p1_0.longitude,
+        p1_0.nome,
+        p1_0.ordem 
+    from
+        paradas p1_0 
+    where
+        p1_0.onibus_id=? 
+    order by
+        p1_0.ordem
+Hibernate: 
+    select
+        hd1_0.onibus_id,
+        hd1_0.id,
+        hd1_0.acao_tomada,
+        hd1_0.capacidade_maxima,
+        hd1_0.data_hora,
+        hd1_0.passageiros_no_momento 
+    from
+        historico_danos_superlotacao hd1_0 
+    where
+        hd1_0.onibus_id=? 
+    order by
+        hd1_0.data_hora desc
+Hibernate: 
+    update
+        onibus 
+    set
+        capacidade_maxima=?,
+        contador_danos_superlotacao=?,
+        empresa_id=?,
+        linha=?,
+        minutos_em_operacao=?,
+        numero_ordem_linha=?,
+        parada_atual_id=?,
+        paradas_consecutivas_superlotacao=?,
+        passageiros_atuais=?,
+        prefixo=?,
+        reparo_inicio_em=?,
+        status=?,
+        tempo_em_reparo_segundos=?,
+        total_passageiros_minuto=?,
+        ultima_atualizacao=?,
+        version=? 
+    where
+        id=? 
+        and version=?

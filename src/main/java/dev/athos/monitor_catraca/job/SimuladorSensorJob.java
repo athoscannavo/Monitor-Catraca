@@ -15,6 +15,7 @@ import java.util.Collections;
 import java.util.List;
 import java.util.Random;
 import java.util.stream.Collectors;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
 @Component
@@ -28,6 +29,9 @@ public class SimuladorSensorJob {
     private final List<Onibus> onibusAguardandoInicio = new ArrayList<>();
     private final AtomicInteger indiceInicializacao = new AtomicInteger(0);
     private volatile boolean inicializacaoCompleta = false;
+
+    // Controle de partida coordenada: mapa linha -> ônibus N.1 que já saiu
+    private final ConcurrentHashMap<String, Onibus> primeiroOnibusQuePartiu = new ConcurrentHashMap<>();
 
     public SimuladorSensorJob(TransporteService transporteService) {
         this.transporteService = transporteService;
@@ -55,8 +59,49 @@ public class SimuladorSensorJob {
         }
 
         Onibus onibus = onibusAguardandoInicio.get(idx);
+        
+        // LÓGICA DE PARTIDA COORDENADA:
+        // - Ônibus N. 1 (primeiro da linha) sai imediatamente
+        // - Ônibus N. 2 (segundo da linha) espera o N. 1 chegar na parada do meio
+        if (onibus.isSegundoOnibusDaLinha()) {
+            String linhaKey = onibus.getLinha(); // Usar linha como chave
+            Onibus primeiroOnibus = primeiroOnibusQuePartiu.get(linhaKey);
+            
+            if (primeiroOnibus == null) {
+                // Ônibus N.1 ainda não partiu, recolocar no final da fila
+                log.debug("[AGUARDANDO] Ônibus {} (N.2) aguardando ônibus N.1 da linha {} partir primeiro", 
+                        onibus.getPrefixo(), onibus.getLinha());
+                onibusAguardandoInicio.add(onibus); // Recolocar no final
+                indiceInicializacao.decrementAndGet(); // Compensar o incremento
+                return;
+            }
+            
+            // Verificar se o ônibus N.1 já chegou na parada do meio
+            if (!primeiroOnibus.jaPassouPelaParadaDoMeio()) {
+                log.debug("[AGUARDANDO] Ônibus {} (N.2) aguardando ônibus {} (N.1) chegar na parada do meio da linha {}", 
+                        onibus.getPrefixo(), primeiroOnibus.getPrefixo(), onibus.getLinha());
+                onibusAguardandoInicio.add(onibus); // Recolocar no final
+                indiceInicializacao.decrementAndGet(); // Compensar o incremento
+                return;
+            }
+            
+            // Ônibus N.1 já passou da parada do meio, pode sair
+            log.info("[PARTIDA COORDENADA] Ônibus {} (N.2) autorizado a sair - ônibus {} (N.1) já está na parada {} da linha {}", 
+                    onibus.getPrefixo(), primeiroOnibus.getPrefixo(), 
+                    primeiroOnibus.getParadaDoMeio() != null ? primeiroOnibus.getParadaDoMeio().getNome() : "do meio",
+                    onibus.getLinha());
+        }
+
         try {
             Onibus iniciado = transporteService.iniciarOnibus(onibus.getId());
+            
+            // Se for ônibus N.1, registrar que partiu para permitir saída do N.2
+            if (iniciado.isPrimeiroOnibusDaLinha()) {
+                primeiroOnibusQuePartiu.put(iniciado.getLinha(), iniciado);
+                log.info("[PRIMEIRO DA LINHA] Ônibus {} (N.1) partiu - ônibus N.2 da linha {} agora aguarda parada do meio", 
+                        iniciado.getPrefixo(), iniciado.getLinha());
+            }
+            
             log.info("[INÍCIO] Ônibus #{} ({}) entrou em operação. Parada atual: {}",
                     iniciado.getPrefixo(), iniciado.getLinha(),
                     iniciado.getParadaAtual() != null ? iniciado.getParadaAtual().getNome() : "N/A");

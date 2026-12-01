@@ -340,6 +340,29 @@ function renderBusCard(bus) {
     const paradaOrdem = bus.paradaAtual ? bus.paradaAtual.ordem : '—';
     const totalParadas = bus.paradas ? bus.paradas.length : 15;
 
+    // Calcular tempo de reparo se estiver em reparo
+    let repairTimeHtml = '';
+    if (bus.status === 'EM_REPARO' && bus.tempoEmReparoSegundos !== undefined && bus.tempoEmReparoSegundos !== null) {
+        const repairTime = formatRepairTime(bus.tempoEmReparoSegundos);
+        const repairStart = bus.reparoInicioEm ? formatRelativeTime(bus.reparoInicioEm) : '—';
+        repairTimeHtml = `
+            <div class="card-repair-info">
+                <div class="stop-info">
+                    <span class="stop-label">Tempo em Reparo:</span>
+                    <span class="stop-value repair-time">${repairTime}</span>
+                </div>
+                <div class="stop-info">
+                    <span class="stop-label">Iniciado em:</span>
+                    <span class="stop-value">${repairStart}</span>
+                </div>
+                <div class="stop-info">
+                    <span class="stop-label">Auto-retorno em:</span>
+                    <span class="stop-value auto-return">${30 - bus.tempoEmReparoSegundos > 0 ? (30 - bus.tempoEmReparoSegundos) + 's' : 'Agora'}</span>
+                </div>
+            </div>
+        `;
+    }
+
     return `
         <article class="bus-card ${isOvercrowded ? 'overcrowded' : ''} ${bus.status === 'EM_REPARO' ? 'em-reparo' : ''}" data-bus-id="${bus.id}" role="listitem">
             <header class="card-header">
@@ -385,6 +408,8 @@ function renderBusCard(bus) {
                 </div>
             </div>
 
+            ${repairTimeHtml}
+
             <div class="card-timestamp">
                 <span class="timestamp-label">Última atualização</span>
                 <time class="timestamp-value" datetime="${bus.ultimaAtualizacao}">${relativeTime}</time>
@@ -396,6 +421,16 @@ function renderBusCard(bus) {
             </div>
         </article>
     `;
+}
+
+/**
+ * Format repair time in seconds to human readable format
+ */
+function formatRepairTime(seconds) {
+    if (seconds < 60) return `${seconds}s`;
+    const mins = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    return `${mins}min ${secs}s`;
 }
 
 /**
@@ -922,6 +957,15 @@ function renderSingleBusUpdate(bus) {
         stopValues[2].textContent = `${bus.minutosEmOperacao || 0} min`;
     }
 
+    // Update repair time info if in repair
+    if (bus.status === 'EM_REPARO') {
+        updateRepairTimeDisplay(card, bus);
+    } else {
+        // Remove repair time display if no longer in repair
+        const repairInfo = card.querySelector('.card-repair-info');
+        if (repairInfo) repairInfo.remove();
+    }
+
     // Update timestamp
     card.querySelector('.timestamp-value').textContent = formatRelativeTime(bus.ultimaAtualizacao);
     card.querySelector('.timestamp-value').dateTime = bus.ultimaAtualizacao;
@@ -944,6 +988,43 @@ function renderSingleBusUpdate(bus) {
     } else {
         card.classList.remove('em-reparo');
     }
+}
+
+/**
+ * Update repair time display on bus card
+ */
+function updateRepairTimeDisplay(card, bus) {
+    let repairInfo = card.querySelector('.card-repair-info');
+    
+    if (!repairInfo) {
+        // Create repair info section if it doesn't exist
+        repairInfo = document.createElement('div');
+        repairInfo.className = 'card-repair-info';
+        // Insert after card-stops
+        const cardStops = card.querySelector('.card-stops');
+        if (cardStops) {
+            cardStops.insertAdjacentElement('afterend', repairInfo);
+        }
+    }
+    
+    const repairTime = formatRepairTime(bus.tempoEmReparoSegundos || 0);
+    const repairStart = bus.reparoInicioEm ? formatRelativeTime(bus.reparoInicioEm) : '—';
+    const timeRemaining = Math.max(0, 30 - (bus.tempoEmReparoSegundos || 0));
+    
+    repairInfo.innerHTML = `
+        <div class="stop-info">
+            <span class="stop-label">Tempo em Reparo:</span>
+            <span class="stop-value repair-time">${repairTime}</span>
+        </div>
+        <div class="stop-info">
+            <span class="stop-label">Iniciado em:</span>
+            <span class="stop-value">${repairStart}</span>
+        </div>
+        <div class="stop-info">
+            <span class="stop-label">Auto-retorno em:</span>
+            <span class="stop-value auto-return">${timeRemaining > 0 ? timeRemaining + 's' : 'Agora'}</span>
+        </div>
+    `;
 }
 
 /**

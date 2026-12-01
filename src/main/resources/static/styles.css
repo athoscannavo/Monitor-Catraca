@@ -1321,6 +1321,34 @@ body {
     color: var(--color-cyan);
 }
 
+/* Card Repair Info */
+.card-repair-info {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    padding: var(--space-sm);
+    background: linear-gradient(135deg, rgba(241, 196, 15, 0.1), rgba(241, 196, 15, 0.05));
+    border-radius: var(--radius-md);
+    border: 1px solid rgba(241, 196, 15, 0.3);
+    animation: repairInfoPulse 2s ease-in-out infinite;
+}
+
+@keyframes repairInfoPulse {
+    0%, 100% { border-color: rgba(241, 196, 15, 0.3); box-shadow: 0 0 8px rgba(241, 196, 15, 0.1); }
+    50% { border-color: rgba(241, 196, 15, 0.6); box-shadow: 0 0 16px rgba(241, 196, 15, 0.2); }
+}
+
+.card-repair-info .stop-value.repair-time {
+    color: var(--color-gold);
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.card-repair-info .stop-value.auto-return {
+    color: var(--color-neon-green);
+    font-weight: 700;
+}
+
 /* Card Status Row */
 .card-status-row {
     display: flex;

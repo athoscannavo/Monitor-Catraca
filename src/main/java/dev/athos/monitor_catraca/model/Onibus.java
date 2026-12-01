@@ -64,6 +64,12 @@ public class Onibus {
     @Column(name = "tempo_em_reparo_segundos", nullable = false)
     private Integer tempoEmReparoSegundos = 0;
 
+    @Column(name = "reparo_inicio_em")
+    private LocalDateTime reparoInicioEm;
+
+    @Column(name = "numero_ordem_linha", nullable = false)
+    private Integer numeroOrdemLinha = 1;
+
     @OneToMany(mappedBy = "onibus", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @OrderBy("ordem ASC")
     @JsonIgnore
@@ -259,6 +265,51 @@ public class Onibus {
 
     public void resetarTempoEmReparo() {
         this.tempoEmReparoSegundos = 0;
+        this.reparoInicioEm = null;
+    }
+
+    public void iniciarContagemReparo() {
+        this.reparoInicioEm = LocalDateTime.now();
+        this.tempoEmReparoSegundos = 0;
+    }
+
+    public LocalDateTime getReparoInicioEm() {
+        return reparoInicioEm;
+    }
+
+    public void setReparoInicioEm(LocalDateTime reparoInicioEm) {
+        this.reparoInicioEm = reparoInicioEm;
+    }
+
+    public Integer getNumeroOrdemLinha() {
+        return numeroOrdemLinha;
+    }
+
+    public void setNumeroOrdemLinha(Integer numeroOrdemLinha) {
+        this.numeroOrdemLinha = numeroOrdemLinha;
+    }
+
+    public boolean isPrimeiroOnibusDaLinha() {
+        return this.numeroOrdemLinha != null && this.numeroOrdemLinha == 1;
+    }
+
+    public boolean isSegundoOnibusDaLinha() {
+        return this.numeroOrdemLinha != null && this.numeroOrdemLinha == 2;
+    }
+
+    public Parada getParadaDoMeio() {
+        if (paradas == null || paradas.isEmpty()) return null;
+        int meio = paradas.size() / 2;
+        return paradas.get(meio);
+    }
+
+    public boolean jaPassouPelaParadaDoMeio() {
+        if (paradaAtual == null || paradas == null || paradas.isEmpty()) return false;
+        Parada paradaDoMeio = getParadaDoMeio();
+        if (paradaDoMeio == null) return false;
+        int idxAtual = paradas.indexOf(paradaAtual);
+        int idxMeio = paradas.indexOf(paradaDoMeio);
+        return idxAtual >= idxMeio;
     }
 
     public List<Parada> getParadas() {

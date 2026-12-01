@@ -17,6 +17,9 @@ public class OnibusResponseDTO {
     private BigDecimal totalPassageirosMinuto;
     private Integer minutosEmOperacao;
     private LocalDateTime ultimaAtualizacao;
+    private Integer tempoEmReparoSegundos;
+    private LocalDateTime reparoInicioEm;
+    private Integer numeroOrdemLinha;
 
     public OnibusResponseDTO() {
     }
@@ -25,7 +28,8 @@ public class OnibusResponseDTO {
                              Integer passageirosAtuais, StatusOnibus status,
                              Integer contadorDanosSuperlotacao, ParadaDTO paradaAtual,
                              BigDecimal totalPassageirosMinuto, Integer minutosEmOperacao,
-                             LocalDateTime ultimaAtualizacao) {
+                             LocalDateTime ultimaAtualizacao, Integer tempoEmReparoSegundos,
+                             LocalDateTime reparoInicioEm, Integer numeroOrdemLinha) {
         this.id = id;
         this.prefixo = prefixo;
         this.linha = linha;
@@ -37,6 +41,9 @@ public class OnibusResponseDTO {
         this.totalPassageirosMinuto = totalPassageirosMinuto;
         this.minutosEmOperacao = minutosEmOperacao;
         this.ultimaAtualizacao = ultimaAtualizacao;
+        this.tempoEmReparoSegundos = tempoEmReparoSegundos;
+        this.reparoInicioEm = reparoInicioEm;
+        this.numeroOrdemLinha = numeroOrdemLinha;
     }
 
     public static OnibusResponseDTO fromEntity(dev.athos.monitor_catraca.model.Onibus onibus) {
@@ -62,7 +69,10 @@ public class OnibusResponseDTO {
                 paradaDTO,
                 onibus.getTotalPassageirosMinuto(),
                 onibus.getMinutosEmOperacao(),
-                onibus.getUltimaAtualizacao()
+                onibus.getUltimaAtualizacao(),
+                onibus.getTempoEmReparoSegundos(),
+                onibus.getReparoInicioEm(),
+                onibus.getNumeroOrdemLinha()
         );
     }
 
@@ -78,6 +88,9 @@ public class OnibusResponseDTO {
     public BigDecimal getTotalPassageirosMinuto() { return totalPassageirosMinuto; }
     public Integer getMinutosEmOperacao() { return minutosEmOperacao; }
     public LocalDateTime getUltimaAtualizacao() { return ultimaAtualizacao; }
+    public Integer getTempoEmReparoSegundos() { return tempoEmReparoSegundos; }
+    public LocalDateTime getReparoInicioEm() { return reparoInicioEm; }
+    public Integer getNumeroOrdemLinha() { return numeroOrdemLinha; }
 
     public static class ParadaDTO {
         private Long id;
