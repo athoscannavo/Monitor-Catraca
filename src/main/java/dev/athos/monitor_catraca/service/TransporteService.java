@@ -75,7 +75,7 @@ public class TransporteService {
                 .orElseThrow(() -> new EntityNotFoundException("Ônibus não encontrado com ID: " + id));
 
         if (!onibus.isEmOperacao()) {
-            throw new IllegalStateException("Ônibus não está em operação. Status atual: " + onibus.getStatus().getDescricao());
+            throw new IllegalStateException("Ônibus não está em operação. Status atual: " + onibus.getStatus().toString());
         }
 
         int capacidadeMaximaComSuperlotacao = onibus.getCapacidadeMaxima() * 2;
@@ -134,7 +134,7 @@ public class TransporteService {
                 .orElseThrow(() -> new EntityNotFoundException("Ônibus não encontrado com ID: " + id));
 
         if (!onibus.isEmOperacao()) {
-            throw new IllegalStateException("Ônibus não está em operação. Status atual: " + onibus.getStatus().getDescricao());
+            throw new IllegalStateException("Ônibus não está em operação. Status atual: " + onibus.getStatus().toString());
         }
 
         int novaLotacao = Math.max(0, onibus.getPassageirosAtuais() - quantidade);
@@ -160,7 +160,7 @@ public class TransporteService {
                 // Chegou na última parada - desembarcar todos os passageiros
                 if (onibus.getPassageirosAtuais() > 0) {
                     onibus.setPassageirosAtuais(0);
-                    log.info("Ônibus {} chegou na última parada ({}). Todos os passageiros desembarcaram.", 
+                    log.info("Ônibus {} chegou na última parada ({}). Todos os passageiros desembarcaram.",
                             onibus.getPrefixo(), onibus.getParadaAtual().getNome());
                 }
             }
@@ -197,26 +197,26 @@ public class TransporteService {
     @Transactional
     public void verificarOnibusEmReparo() {
         log.debug("Executando verificação periódica de ônibus em reparo...");
-        
+
         List<Onibus> onibusEmReparo = onibusRepository.findByStatus(StatusOnibus.EM_REPARO);
-        
+
         if (onibusEmReparo.isEmpty()) {
             log.debug("Nenhum ônibus em reparo no momento.");
             return;
         }
-        
+
         log.info("Encontrados {} ônibus em reparo. Verificando se devem retornar ao serviço...", onibusEmReparo.size());
-        
+
         for (Onibus onibus : onibusEmReparo) {
             try {
                 // Verificar se o ônibus já tem tempo suficiente em reparo (30 segundos)
                 Integer tempoEmReparo = onibus.getTempoEmReparoSegundos();
                 if (tempoEmReparo != null && tempoEmReparo >= 30) {
-                    log.info("Ônibus {} está em reparo há {} segundos. Retornando ao serviço...", 
+                    log.info("Ônibus {} está em reparo há {} segundos. Retornando ao serviço...",
                             onibus.getPrefixo(), tempoEmReparo);
                     repararOnibus(onibus.getId());
                 } else {
-                    log.debug("Ônibus {} está em reparo há {} segundos. Aguardando completar 30 segundos.", 
+                    log.debug("Ônibus {} está em reparo há {} segundos. Aguardando completar 30 segundos.",
                             onibus.getPrefixo(), tempoEmReparo != null ? tempoEmReparo : 0);
                 }
             } catch (Exception e) {
@@ -231,14 +231,11 @@ public class TransporteService {
                 .orElseThrow(() -> new EntityNotFoundException("Ônibus não encontrado com ID: " + id));
 
         if (!onibus.isAguardandoInicio()) {
-            throw new IllegalStateException("Ônibus não está aguardando início. Status atual: " + onibus.getStatus().getDescricao());
+            throw new IllegalStateException("Ônibus não está aguardando início. Status atual: " + onibus.getStatus().toString());
         }
 
         // Usar empresa padrão única (sem limite por empresa)
         long ativos = contarAtivosGlobal();
-        if (ativos >= 200) { // Limite global de 200 ônibus
-            throw new IllegalStateException("Limite global de ônibus ativos atingido (máx: 200)");
-        }
 
         onibus.setStatus(StatusOnibus.EM_OPERACAO);
         onibus.setMinutosEmOperacao(0);
@@ -272,7 +269,7 @@ public class TransporteService {
             throw new IllegalStateException("Ônibus não está em manutenção ou reparo");
         }
 
-        onibus.setStatus(StatusOnibus.AGUARDANDO_INICIO);
+        onibus.setStatus(StatusOnibus.EM_OPERACAO);
         onibus.setPassageirosAtuais(0);
 
         return onibusRepository.save(onibus);
@@ -287,7 +284,7 @@ public class TransporteService {
             throw new IllegalStateException("Ônibus não está em reparo");
         }
 
-        onibus.setStatus(StatusOnibus.AGUARDANDO_INICIO);
+        onibus.setStatus(StatusOnibus.EM_OPERACAO);
         onibus.setPassageirosAtuais(0);
         onibus.resetarTempoEmReparo(); // Reseta tempo e timestamp de reparo
 

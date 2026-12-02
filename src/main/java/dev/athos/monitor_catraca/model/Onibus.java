@@ -38,7 +38,7 @@ public class Onibus {
 
     @Column(name = "status", nullable = false, length = 30)
     @Enumerated(EnumType.STRING)
-    private StatusOnibus status = StatusOnibus.AGUARDANDO_INICIO;
+    private StatusOnibus status = StatusOnibus.EM_OPERACAO;
 
     @Column(name = "contador_danos_superlotacao", nullable = false)
     private Integer contadorDanosSuperlotacao = 0;

@@ -113,7 +113,7 @@ public class SimuladorSensorJob {
     private void sincronizarOnibusAguardando() {
         List<Onibus> todos = transporteService.listarTodos();
         List<Onibus> aguardando = todos.stream()
-                .filter(o -> o.getStatus() == StatusOnibus.AGUARDANDO_INICIO)
+                .filter(o -> o.getStatus() == StatusOnibus.EM_OPERACAO)
                 .collect(Collectors.toCollection(ArrayList::new));
 
         if (aguardando.size() != onibusAguardandoInicio.size()) {
@@ -145,7 +145,7 @@ public class SimuladorSensorJob {
             log.info("[EMBARQUE] #{}: +{} passageiros | Total: {}/{} | Parada: {} | Status: {}",
                     atualizado.getPrefixo(), quantidade,
                     atualizado.getPassageirosAtuais(), atualizado.getCapacidadeMaxima(),
-                    paradaInfo, atualizado.getStatus().getDescricao());
+                    paradaInfo, atualizado.getStatus().toString());
         } catch (IllegalStateException e) {
             // Ônibus pode ter ido para reparo durante o embarque
             log.info("[EVENTO] {}", e.getMessage());
@@ -175,7 +175,7 @@ public class SimuladorSensorJob {
             log.info("[DESEMBARQUE] #{}: -{} passageiros | Total: {}/{} | Parada: {} | Status: {}",
                     atualizado.getPrefixo(), quantidade,
                     atualizado.getPassageirosAtuais(), atualizado.getCapacidadeMaxima(),
-                    paradaInfo, atualizado.getStatus().getDescricao());
+                    paradaInfo, atualizado.getStatus().toString());
         } catch (Exception e) {
             log.warn("Erro ao simular desembarque no ônibus {}: {}", onibus.getPrefixo(), e.getMessage());
         }
