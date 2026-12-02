@@ -1,11 +1,14 @@
 package dev.athos.monitor_catraca.job;
 
+import dev.athos.monitor_catraca.event.SinalDesembarque;
+import dev.athos.monitor_catraca.event.SinalEmbarque;
 import dev.athos.monitor_catraca.model.Onibus;
 import dev.athos.monitor_catraca.model.StatusOnibus;
 import dev.athos.monitor_catraca.service.TransporteService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -19,11 +22,19 @@ import java.util.stream.Collectors;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.atomic.AtomicInteger;
 
+/**
+ * Simulador de sensores de hardware (catraca dianteira e portas traseiras).
+ *
+ * Responsabilidade estrita: emitir sinais brutos (eventos) para cada embarque/desembarque.
+ * Não acessa Repository, não altera saldo de passageiros, não conhece regras de negócio.
+ * O núcleo da aplicação (listeners) escuta esses sinais e processa estado/persistência/telemetria.
+ */
 @Component
 public class SimuladorSensorJob {
 
     private static final Logger log = LoggerFactory.getLogger(SimuladorSensorJob.class);
     private final TransporteService transporteService;
+    private final ApplicationEventPublisher eventPublisher;
     private final Random random = new Random();
 
     @Value("${simulacao.tick.rate:5000}")
@@ -37,8 +48,10 @@ public class SimuladorSensorJob {
     // Controle de partida coordenada: mapa linha -> ônibus N.1 que já saiu
     private final ConcurrentHashMap<String, Onibus> primeiroOnibusQuePartiu = new ConcurrentHashMap<>();
 
-    public SimuladorSensorJob(TransporteService transporteService) {
+    public SimuladorSensorJob(TransporteService transporteService,
+                              ApplicationEventPublisher eventPublisher) {
         this.transporteService = transporteService;
+        this.eventPublisher = eventPublisher;
     }
 
     // A cada tick (3s por padrão): iniciar próximo ônibus aguardando (sequência de inicialização)
@@ -63,49 +76,45 @@ public class SimuladorSensorJob {
         }
 
         Onibus onibus = onibusAguardandoInicio.get(idx);
-        
+
         // LÓGICA DE PARTIDA COORDENADA:
         // - Ônibus N. 1 (primeiro da linha) sai imediatamente
         // - Ônibus N. 2 (segundo da linha) espera o N. 1 chegar na parada do meio
         if (onibus.isSegundoOnibusDaLinha()) {
-            String linhaKey = onibus.getLinha(); // Usar linha como chave
+            String linhaKey = onibus.getLinha();
             Onibus primeiroOnibus = primeiroOnibusQuePartiu.get(linhaKey);
-            
+
             if (primeiroOnibus == null) {
-                // Ônibus N.1 ainda não partiu, recolocar no final da fila
-                log.debug("[AGUARDANDO] Ônibus {} (N.2) aguardando ônibus N.1 da linha {} partir primeiro", 
+                log.debug("[AGUARDANDO] Ônibus {} (N.2) aguardando ônibus N.1 da linha {} partir primeiro",
                         onibus.getPrefixo(), onibus.getLinha());
-                onibusAguardandoInicio.add(onibus); // Recolocar no final
-                indiceInicializacao.decrementAndGet(); // Compensar o incremento
+                onibusAguardandoInicio.add(onibus);
+                indiceInicializacao.decrementAndGet();
                 return;
             }
-            
-            // Verificar se o ônibus N.1 já chegou na parada do meio
+
             if (!primeiroOnibus.jaPassouPelaParadaDoMeio()) {
-                log.debug("[AGUARDANDO] Ônibus {} (N.2) aguardando ônibus {} (N.1) chegar na parada do meio da linha {}", 
+                log.debug("[AGUARDANDO] Ônibus {} (N.2) aguardando ônibus {} (N.1) chegar na parada do meio da linha {}",
                         onibus.getPrefixo(), primeiroOnibus.getPrefixo(), onibus.getLinha());
-                onibusAguardandoInicio.add(onibus); // Recolocar no final
-                indiceInicializacao.decrementAndGet(); // Compensar o incremento
+                onibusAguardandoInicio.add(onibus);
+                indiceInicializacao.decrementAndGet();
                 return;
             }
-            
-            // Ônibus N.1 já passou da parada do meio, pode sair
-            log.info("[PARTIDA COORDENADA] Ônibus {} (N.2) autorizado a sair - ônibus {} (N.1) já está na parada {} da linha {}", 
-                    onibus.getPrefixo(), primeiroOnibus.getPrefixo(), 
+
+            log.info("[PARTIDA COORDENADA] Ônibus {} (N.2) autorizado a sair - ônibus {} (N.1) já está na parada {} da linha {}",
+                    onibus.getPrefixo(), primeiroOnibus.getPrefixo(),
                     primeiroOnibus.getParadaDoMeio() != null ? primeiroOnibus.getParadaDoMeio().getNome() : "do meio",
                     onibus.getLinha());
         }
 
         try {
             Onibus iniciado = transporteService.iniciarOnibus(onibus.getId());
-            
-            // Se for ônibus N.1, registrar que partiu para permitir saída do N.2
+
             if (iniciado.isPrimeiroOnibusDaLinha()) {
                 primeiroOnibusQuePartiu.put(iniciado.getLinha(), iniciado);
-                log.info("[PRIMEIRO DA LINHA] Ônibus {} (N.1) partiu - ônibus N.2 da linha {} agora aguarda parada do meio", 
+                log.info("[PRIMEIRO DA LINHA] Ônibus {} (N.1) partiu - ônibus N.2 da linha {} agora aguarda parada do meio",
                         iniciado.getPrefixo(), iniciado.getLinha());
             }
-            
+
             log.info("[INÍCIO] Ônibus #{} ({}) entrou em operação. Parada atual: {}",
                     iniciado.getPrefixo(), iniciado.getLinha(),
                     iniciado.getParadaAtual() != null ? iniciado.getParadaAtual().getNome() : "N/A");
@@ -121,7 +130,6 @@ public class SimuladorSensorJob {
                 .collect(Collectors.toCollection(ArrayList::new));
 
         if (aguardando.size() != onibusAguardandoInicio.size()) {
-            // Reembaralhar a lista quando houver mudanças
             Collections.shuffle(aguardando, random);
             onibusAguardandoInicio.clear();
             onibusAguardandoInicio.addAll(aguardando);
@@ -130,6 +138,7 @@ public class SimuladorSensorJob {
     }
 
     // A cada tick: simular embarque em ônibus EM_OPERACAO
+    // Emite um sinal por passageiro (registro granular, sem atualizações em lote)
     @Scheduled(fixedRateString = "${simulacao.tick.rate:5000}")
     public void simularCatracaEmbarque() {
         List<Onibus> emOperacao = transporteService.listarTodos().stream()
@@ -143,22 +152,22 @@ public class SimuladorSensorJob {
         Onibus onibus = emOperacao.get(random.nextInt(emOperacao.size()));
         int quantidade = random.nextInt(16); // 0 a 15 passageiros
 
-        try {
-            Onibus atualizado = transporteService.registrarEmbarque(onibus.getId(), quantidade);
-            String paradaInfo = atualizado.getParadaAtual() != null ? atualizado.getParadaAtual().getNome() : "N/A";
-            log.info("[EMBARQUE] #{}: +{} passageiros | Total: {}/{} | Parada: {} | Status: {}",
-                    atualizado.getPrefixo(), quantidade,
-                    atualizado.getPassageirosAtuais(), atualizado.getCapacidadeMaxima(),
-                    paradaInfo, atualizado.getStatus().getDescricao());
-        } catch (IllegalStateException e) {
-            // Ônibus pode ter ido para reparo durante o embarque
-            log.info("[EVENTO] {}", e.getMessage());
-        } catch (Exception e) {
-            log.warn("Erro ao simular embarque no ônibus {}: {}", onibus.getPrefixo(), e.getMessage());
+        if (quantidade == 0) {
+            return;
         }
+
+        // Emitir um sinal por passageiro (desacoplado do núcleo)
+        for (int i = 0; i < quantidade; i++) {
+            eventPublisher.publishEvent(new SinalEmbarque(this, onibus.getId(), "catraca_dianteira"));
+        }
+
+        log.info("[SINAL EMBARQUE] ônibus={} qtdSinais={} | Parada: {}",
+                onibus.getPrefixo(), quantidade,
+                onibus.getParadaAtual() != null ? onibus.getParadaAtual().getNome() : "N/A");
     }
 
     // A cada tick (desfasado meio tick): simular desembarque
+    // Emite um sinal por passageiro (registro granular, sem atualizações em lote)
     @Scheduled(fixedRateString = "${simulacao.tick.rate:5000}", initialDelayString = "${simulacao.tick.rate:5000}")
     public void simularSensorSaidaDesembarque() {
         List<Onibus> emOperacao = transporteService.listarTodos().stream()
@@ -173,16 +182,18 @@ public class SimuladorSensorJob {
         Onibus onibus = emOperacao.get(random.nextInt(emOperacao.size()));
         int quantidade = random.nextInt(16); // 0 a 15 passageiros
 
-        try {
-            Onibus atualizado = transporteService.registrarDesembarque(onibus.getId(), quantidade);
-            String paradaInfo = atualizado.getParadaAtual() != null ? atualizado.getParadaAtual().getNome() : "N/A";
-            log.info("[DESEMBARQUE] #{}: -{} passageiros | Total: {}/{} | Parada: {} | Status: {}",
-                    atualizado.getPrefixo(), quantidade,
-                    atualizado.getPassageirosAtuais(), atualizado.getCapacidadeMaxima(),
-                    paradaInfo, atualizado.getStatus().getDescricao());
-        } catch (Exception e) {
-            log.warn("Erro ao simular desembarque no ônibus {}: {}", onibus.getPrefixo(), e.getMessage());
+        if (quantidade == 0) {
+            return;
         }
+
+        // Emitir um sinal por passageiro (desacoplado do núcleo)
+        for (int i = 0; i < quantidade; i++) {
+            eventPublisher.publishEvent(new SinalDesembarque(this, onibus.getId(), "portas_traseiras"));
+        }
+
+        log.info("[SINAL DESEMBARQUE] ônibus={} qtdSinais={} | Parada: {}",
+                onibus.getPrefixo(), quantidade,
+                onibus.getParadaAtual() != null ? onibus.getParadaAtual().getNome() : "N/A");
     }
 
     // A cada minuto: atualizar estatísticas de passageiros por minuto
@@ -195,21 +206,21 @@ public class SimuladorSensorJob {
         for (Onibus onibus : emOperacao) {
             try {
                 onibus.incrementarMinutosEmOperacao();
-                
-                // Calcular média de passageiros por minuto usando BigDecimal
+
                 BigDecimal passageirosAtuais = BigDecimal.valueOf(onibus.getPassageirosAtuais());
                 int minutos = onibus.getMinutosEmOperacao();
-                
+
                 if (minutos > 0) {
-                    BigDecimal mediaAnterior = onibus.getTotalPassageirosMinuto() != null ? onibus.getTotalPassageirosMinuto() : BigDecimal.ZERO;
+                    BigDecimal mediaAnterior = onibus.getTotalPassageirosMinuto() != null
+                            ? onibus.getTotalPassageirosMinuto() : BigDecimal.ZERO;
                     BigDecimal novaMedia = mediaAnterior
                             .multiply(BigDecimal.valueOf(minutos - 1))
                             .add(passageirosAtuais)
                             .divide(BigDecimal.valueOf(minutos), 2, RoundingMode.HALF_UP);
                     onibus.setTotalPassageirosMinuto(novaMedia);
                 }
-                
-                transporteService.listarTodos(); // Force refresh via repository save
+
+                transporteService.listarTodos();
             } catch (Exception e) {
                 log.warn("Erro ao atualizar estatísticas do ônibus {}: {}", onibus.getPrefixo(), e.getMessage());
             }
