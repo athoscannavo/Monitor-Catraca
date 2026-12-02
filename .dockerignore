@@ -1,0 +1,13 @@
+target/
+.git/
+.gitignore
+*.md
+*.log
+.mvn/
+mvnw
+mvnw.cmd
+compose.yaml
+Dockerfile
+.dockerignore
+.DS_Store
+app.log
