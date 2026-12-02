@@ -377,10 +377,10 @@ public class Onibus {
     public Parada getProximaParada() {
         if (paradaAtual == null || paradas == null || paradas.isEmpty()) return null;
         int idx = paradas.indexOf(paradaAtual);
-        if (idx >= 0 && idx < paradas.size() - 1) {
-            return paradas.get(idx + 1);
-        }
-        return null;
+        if (idx < 0) return null;
+        // Rota circular: após a última parada, retorna à primeira (índice 0)
+        int proximoIdx = (idx + 1) % paradas.size();
+        return paradas.get(proximoIdx);
     }
 
     public Parada getParadaAnterior() {

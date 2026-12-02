@@ -78,6 +78,11 @@ public class TransporteService {
             throw new IllegalStateException("Ônibus não está em operação. Status atual: " + onibus.getStatus().getDescricao());
         }
 
+        // Bloquear embarque na parada 0 (Garagem)
+        if (onibus.getParadaAtual() != null && onibus.getParadaAtual().getOrdem() == 0) {
+            throw new IllegalStateException("Embarque não permitido na parada 0 (Garagem)");
+        }
+
         int capacidadeMaximaComSuperlotacao = onibus.getCapacidadeMaxima() * 2;
         int novaLotacao = onibus.getPassageirosAtuais() + quantidade;
 
@@ -135,6 +140,11 @@ public class TransporteService {
 
         if (!onibus.isEmOperacao()) {
             throw new IllegalStateException("Ônibus não está em operação. Status atual: " + onibus.getStatus().getDescricao());
+        }
+
+        // Bloquear desembarque na parada 0 (Garagem)
+        if (onibus.getParadaAtual() != null && onibus.getParadaAtual().getOrdem() == 0) {
+            throw new IllegalStateException("Desembarque não permitido na parada 0 (Garagem)");
         }
 
         int novaLotacao = Math.max(0, onibus.getPassageirosAtuais() - quantidade);
