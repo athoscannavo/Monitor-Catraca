@@ -5,6 +5,7 @@ import dev.athos.monitor_catraca.model.StatusOnibus;
 import dev.athos.monitor_catraca.service.TransporteService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
@@ -25,6 +26,9 @@ public class SimuladorSensorJob {
     private final TransporteService transporteService;
     private final Random random = new Random();
 
+    @Value("${simulacao.tick.rate:5000}")
+    private long tickRate;
+
     // Controle de inicialização escalonada
     private final List<Onibus> onibusAguardandoInicio = new ArrayList<>();
     private final AtomicInteger indiceInicializacao = new AtomicInteger(0);
@@ -37,8 +41,8 @@ public class SimuladorSensorJob {
         this.transporteService = transporteService;
     }
 
-    // A cada 5 segundos: iniciar próximo ônibus aguardando (sequência de inicialização)
-    @Scheduled(fixedRate = 5000)
+    // A cada tick (3s por padrão): iniciar próximo ônibus aguardando (sequência de inicialização)
+    @Scheduled(fixedRateString = "${simulacao.tick.rate:5000}")
     public void iniciarProximoOnibus() {
         if (inicializacaoCompleta) {
             return;
@@ -125,8 +129,8 @@ public class SimuladorSensorJob {
         }
     }
 
-    // A cada 5 segundos: simular embarque em ônibus EM_OPERACAO
-    @Scheduled(fixedRate = 5000)
+    // A cada tick: simular embarque em ônibus EM_OPERACAO
+    @Scheduled(fixedRateString = "${simulacao.tick.rate:5000}")
     public void simularCatracaEmbarque() {
         List<Onibus> emOperacao = transporteService.listarTodos().stream()
                 .filter(o -> o.getStatus() == StatusOnibus.EM_OPERACAO)
@@ -154,8 +158,8 @@ public class SimuladorSensorJob {
         }
     }
 
-    // A cada 5 segundos (desfasado 2.5s): simular desembarque
-    @Scheduled(fixedRate = 5000, initialDelay = 2500)
+    // A cada tick (desfasado meio tick): simular desembarque
+    @Scheduled(fixedRateString = "${simulacao.tick.rate:5000}", initialDelayString = "${simulacao.tick.rate:5000}")
     public void simularSensorSaidaDesembarque() {
         List<Onibus> emOperacao = transporteService.listarTodos().stream()
                 .filter(o -> o.getStatus() == StatusOnibus.EM_OPERACAO)

@@ -24,3 +24,7 @@ spring:
   docker:
     compose:
       lifecycle-management: start-only
+
+simulacao:
+  tick:
+    rate: 3000
