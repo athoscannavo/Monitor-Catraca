@@ -2281,3 +2281,130 @@ body {
     border: 0;
 }
 
+
+/* ========================================
+   Busca Rápida de Ônibus
+   ======================================== */
+
+.search-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: var(--space-xs);
+    flex-shrink: 0;
+}
+
+.search-container input {
+    width: 260px;
+    padding: var(--space-xs) var(--space-md);
+    background: var(--color-bg-deep);
+    border: 1px solid var(--color-border-glow);
+    border-radius: var(--radius-full);
+    color: var(--color-text-main);
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
+    transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.search-container input:focus {
+    outline: none;
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 0 3px rgba(61, 201, 217, 0.2);
+    background: var(--color-container-bg);
+}
+
+.search-container input::placeholder {
+    color: rgba(226, 232, 240, 0.5);
+    font-size: 0.75rem;
+}
+
+.sugestoes-busca {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: var(--color-container-bg);
+    border: 1px solid var(--color-border-glow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    z-index: var(--z-toast);
+    max-height: 300px;
+    overflow-y: auto;
+    display: none;
+}
+
+.sugestoes-busca.visible {
+    display: block;
+}
+
+.sugestao-item {
+    display: flex;
+    align-items: center;
+    gap: var(--space-sm);
+    padding: var(--space-xs) var(--space-sm);
+    cursor: pointer;
+    color: var(--color-text-main);
+    font-size: 0.75rem;
+    font-family: var(--font-mono);
+    transition: background var(--transition-fast);
+    border-bottom: 1px solid rgba(61, 201, 217, 0.1);
+}
+
+.sugestao-item:last-child {
+    border-bottom: none;
+}
+
+.sugestao-item:hover,
+.sugestao-item.selecionada {
+    background: var(--color-btn-bg);
+    color: var(--color-cyan);
+}
+
+.sugestao-item .prefixo {
+    font-weight: 700;
+    color: var(--color-cyan);
+    white-space: nowrap;
+}
+
+.sugestao-item .linha {
+    color: rgba(226, 232, 240, 0.7);
+    font-size: 0.6875rem;
+    flex: 1;
+    text-overflow: ellipsis;
+    overflow: hidden;
+    white-space: nowrap;
+}
+
+.sugestao-item .status {
+    font-size: 0.625rem;
+    padding: 2px 6px;
+    border-radius: var(--radius-full);
+    white-space: nowrap;
+}
+
+/* Destacar o ônibus selecionado na frota */
+.bus-card.destacado {
+    border-color: var(--color-gold);
+    box-shadow: 0 0 20px rgba(241, 196, 15, 0.4);
+    transform: translateY(-4px);
+    z-index: 10;
+}
+
+.bus-card.destacado::before {
+    opacity: 1;
+    background: linear-gradient(90deg, transparent, var(--color-gold), var(--color-cyan), transparent);
+    animation: pulso-destaque 2s ease-in-out infinite;
+}
+
+@keyframes pulso-destaque {
+    0%, 100% { opacity: 0.6; }
+    50% { opacity: 1; }
+}
+
+/* Esconder dropdown quando não há resultados */
+.sugestao-vazia {
+    padding: var(--space-sm) var(--space-md);
+    color: rgba(226, 232, 240, 0.5);
+    font-size: 0.6875rem;
+    text-align: center;
+}

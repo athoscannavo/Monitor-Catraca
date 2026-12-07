@@ -22,7 +22,9 @@ const CONFIG = {
         overcrowdedCount: '#overcrowdedCount',
         lastSync: '#lastSync',
         liveIndicator: '#liveIndicator',
-        toastContainer: '#toastContainer'
+        toastContainer: '#toastContainer',
+        buscaOnibus: '#busca-onibus',
+        sugestoesBusca: '#sugestoes-busca'
     }
 };
 
@@ -710,6 +712,110 @@ function renderRankingRows(data) {
 }
 
 /**
+ * Filtra ônibus por prefixo ou linha (busca rápida)
+ */
+function buscarOnibus(termo) {
+    if (!termo || termo.trim().length === 0) return [];
+    const t = termo.trim().toLowerCase();
+    return state.buses.filter(b => {
+        const p = (b.prefixo || '').toLowerCase();
+        const l = (b.linha || '').toLowerCase();
+        return p.includes(t) || l.includes(t);
+    });
+}
+
+/**
+ * Renderiza a lista de sugestões da busca no dropdown flutuante
+ */
+function renderSugestoesBusca(resultados) {
+    const container = document.getElementById('sugestoes-busca');
+    if (!container) return;
+
+    if (!resultados || resultados.length === 0) {
+        container.innerHTML = '<div class="sugestao-vazia">Nenhum ônibus encontrado</div>';
+        container.classList.add('visible');
+        return;
+    }
+
+    container.innerHTML = resultados.map(bus => {
+        const percent = calculateOccupancy(bus.passageirosAtuais, bus.capacidadeMaxima);
+        const status = getOccupancyStatus(percent);
+        const statusClass = getStatusClass(bus.status);
+        const statusText = getStatusText(bus.status);
+        const parada = bus.paradaAtual ? bus.paradaAtual.nome : '—';
+        return `
+            <div class="sugestao-item" data-bus-id="${bus.id}">
+                <span class="prefixo">${escapeHtml(bus.prefixo)}</span>
+                <span class="linha">${escapeHtml(bus.linha)}</span>
+                <span class="status status-${status}">${statusText}</span>
+            </div>
+        `;
+    }).join('');
+
+    // Adiciona eventos de clique em cada item
+    container.querySelectorAll('.sugestao-item').forEach(item => {
+        item.addEventListener('click', () => {
+            const id = parseInt(item.dataset.busId);
+            selecionarOnibus(id);
+        });
+    });
+
+    container.classList.add('visible');
+}
+
+/**
+ * Seleciona um ônibus da busca: fecha dropdown, rola até o card e destaca
+ */
+function selecionarOnibus(busId) {
+    // Fecha dropdown
+    const container = document.getElementById('sugestoes-busca');
+    if (container) {
+        container.classList.remove('visible');
+        container.innerHTML = '';
+    }
+
+    // Limpa o input
+    const input = document.getElementById('busca-onibus');
+    if (input) input.value = '';
+
+    // Se estiver em outra view, volta para frota
+    if (state.currentView !== 'fleet') {
+        switchView('fleet');
+    }
+
+    // Aguarda renderização e rola até o card
+    setTimeout(() => {
+        scrollParaOnibus(busId);
+    }, 100);
+}
+
+/**
+ * Rola a página até o card do ônibus e destaca brevemente
+ */
+function scrollParaOnibus(busId) {
+    const card = document.querySelector(`.bus-card[data-bus-id="${busId}"]`);
+    if (!card) {
+        console.warn(`[Monitor] Ônibus ${busId} não encontrado no DOM`);
+        return;
+    }
+
+    // Remove destaque anterior se houver
+    const anterior = document.querySelector('.bus-card.destacado');
+    if (anterior) anterior.classList.remove('destacado');
+
+    // Adiciona destaque
+    card.classList.add('destacado');
+
+    // Rola suavemente até o card
+    card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+
+    // Remove destaque após 3 segundos
+    setTimeout(() => {
+        card.classList.remove('destacado');
+    }, 3000);
+}
+
+/**
  * Switch between fleet, reports, and analytics views
  */
 function switchView(view) {
@@ -1143,6 +1249,38 @@ function setupNavigation() {
             }
         });
     });
+
+    // Busca de ônibus
+    const inputBusca = document.getElementById('busca-onibus');
+    if (inputBusca) {
+        let debounceTimer = null;
+        inputBusca.addEventListener('input', (e) => {
+            const termo = e.target.value;
+            clearTimeout(debounceTimer);
+            debounceTimer = setTimeout(() => {
+                if (termo.trim().length === 0) {
+                    const container = document.getElementById('sugestoes-busca');
+                    if (container) {
+                        container.classList.remove('visible');
+                        container.innerHTML = '';
+                    }
+                    return;
+                }
+                const resultados = buscarOnibus(termo);
+                renderSugestoesBusca(resultados);
+            }, 300);
+        });
+
+        // Fecha dropdown ao clicar fora
+        document.addEventListener('click', (e) => {
+            const container = document.getElementById('sugestoes-busca');
+            const input = document.getElementById('busca-onibus');
+            if (container && input && !container.contains(e.target) && e.target !== input) {
+                container.classList.remove('visible');
+                container.innerHTML = '';
+            }
+        });
+    }
 }
 
 // ========================================

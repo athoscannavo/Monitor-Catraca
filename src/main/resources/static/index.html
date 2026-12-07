@@ -50,6 +50,22 @@
                     </div>
                 </div>
 
+                <!-- Busca rápida de ônibus -->
+                <div class="search-container" role="search" aria-label="Buscar ônibus">
+                    <label class="sr-only" for="busca-onibus">Buscar ônibus por prefixo ou linha</label>
+                    <input
+                        type="search"
+                        id="busca-onibus"
+                        placeholder="Buscar ônibus (ex: 5001 N. 1 ou Mathias Velho)"
+                        aria-label="Buscar ônibus por prefixo ou linha"
+                        autocomplete="off"
+                        spellcheck="false"
+                    />
+                    <div id="sugestoes-busca" class="sugestoes-busca" role="listbox" aria-label="Resultados da busca">
+                        <!-- Resultados renderizados via JS -->
+                    </div>
+                </div>
+
                 <!-- Status da conexão à direita -->
                 <div class="header-live" role="status" aria-live="polite" aria-label="Status da conexão">
                     <span class="live-indicator" id="liveIndicator">
