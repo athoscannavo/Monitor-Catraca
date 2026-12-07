@@ -86,6 +86,12 @@ function getOccupancyStatus(percent) {
     return 'overcrowded';
 }
 
+function getOccupancyLabel(percent) {
+    if (percent <= 60) return 'Lotação normal';
+    if (percent <= 100) return 'Lotação alta';
+    return 'Superlotado';
+}
+
 /**
  * Format number with thousand separators (pt-BR)
  */
@@ -355,7 +361,7 @@ function renderBusCard(bus) {
                         <span class="occupancy-max">${bus.capacidadeMaxima}</span>
                         <span class="occupancy-unit">passageiros</span>
                     </div>
-                    <span class="occupancy-percent ${status}">${percent}%</span>
+                    <span class="occupancy-percent ${status}" aria-label="${getOccupancyLabel(percent)}">${percent}% <span class="visually-hidden">${getOccupancyLabel(percent)}</span></span>
                 </div>
 
                 <div class="progress-track" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="${bus.capacidadeMaxima * 2}" aria-label="Ocupação do ônibus ${bus.prefixo}">
@@ -818,7 +824,7 @@ function renderRankingRows(data) {
                 <td class="rank-value">${rankingValue}</td>
                 <td>${bus.passageirosAtuais}</td>
                 <td>${bus.capacidadeMaxima}</td>
-                <td><span class="occupancy-percent ${status}">${percent}%</span></td>
+                <td><span class="occupancy-percent ${status}" aria-label="${getOccupancyLabel(percent)}">${percent}% <span class="visually-hidden">${getOccupancyLabel(percent)}</span></span></td>
                 <td>${paradaAtual}</td>
             </tr>
         `;
@@ -847,6 +853,13 @@ function switchView(view) {
     if (targetView) {
         targetView.classList.add('active');
         targetView.hidden = false;
+
+        // Move focus to the view title for keyboard users
+        const viewTitle = targetView.querySelector('h2');
+        if (viewTitle) {
+            viewTitle.setAttribute('tabindex', '-1');
+            viewTitle.focus();
+        }
     }
 
     // Render content based on view

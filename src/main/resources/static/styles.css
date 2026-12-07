@@ -1187,6 +1187,29 @@ body {
     .progress-bar.normal { background: #00FF00; }
     .progress-bar.high { background: #FFFF00; }
     .progress-bar.overcrowded { background: #00FFFF; }
+
+    /* Texto secundário com maior contraste */
+    .stat-label,
+    .stop-label,
+    .timestamp-label,
+    .ranking-table th,
+    .legend-item {
+        color: #FFFFFF !important;
+    }
+
+    /* Bordas de status badge em alto contraste */
+    .status-badge {
+        border: 1px solid #FFFFFF;
+    }
+
+    /* Focus visível mais evidente em alto contraste */
+    .btn:focus-visible,
+    .nav-btn:focus-visible,
+    .tab-btn:focus-visible,
+    .controls-input:focus-visible {
+        outline: 3px solid #FFFFFF;
+        outline-offset: 2px;
+    }
 }
 
 /* ========================================
@@ -2118,6 +2141,29 @@ body {
     .progress-bar.normal { background: #00FF00; }
     .progress-bar.high { background: #FFFF00; }
     .progress-bar.overcrowded { background: #00FFFF; }
+
+    /* Texto secundário com maior contraste */
+    .stat-label,
+    .stop-label,
+    .timestamp-label,
+    .ranking-table th,
+    .legend-item {
+        color: #FFFFFF !important;
+    }
+
+    /* Bordas de status badge em alto contraste */
+    .status-badge {
+        border: 1px solid #FFFFFF;
+    }
+
+    /* Focus visível mais evidente em alto contraste */
+    .btn:focus-visible,
+    .nav-btn:focus-visible,
+    .tab-btn:focus-visible,
+    .controls-input:focus-visible {
+        outline: 3px solid #FFFFFF;
+        outline-offset: 2px;
+    }
 }
 
 /* ========================================
@@ -2319,4 +2365,32 @@ body {
 .legend-dot.atual {
     background: var(--color-neon-green);
     box-shadow: 0 0 8px var(--color-neon-green);
+}
+
+/* ========================================
+   Focus Visible (Acessibilidade - Teclado)
+   ======================================== */
+
+.btn:focus-visible,
+.btn-home:focus-visible,
+.btn-back:focus-visible,
+.btn-info:focus-visible,
+.nav-btn:focus-visible,
+.tab-btn:focus-visible,
+.controls-input:focus-visible {
+    outline: 3px solid var(--color-cyan);
+    outline-offset: 2px;
+}
+
+/* Texto oculto visualmente mas disponível para leitores de tela */
+.visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
 }
