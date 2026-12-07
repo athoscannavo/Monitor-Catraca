@@ -5,6 +5,7 @@ import java.math.BigDecimal;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import org.hibernate.LazyInitializationException;
 
 public class OnibusResponseDTO {
 
@@ -64,16 +65,21 @@ public class OnibusResponseDTO {
         }
 
         List<ParadaDTO> paradasDTO = new ArrayList<>();
-        if (onibus.getParadas() != null) {
-            for (dev.athos.monitor_catraca.model.Parada parada : onibus.getParadas()) {
-                paradasDTO.add(new ParadaDTO(
-                        parada.getId(),
-                        parada.getNome(),
-                        parada.getOrdem(),
-                        parada.getLatitude(),
-                        parada.getLongitude()
-                ));
+        try {
+            if (onibus.getParadas() != null) {
+                for (dev.athos.monitor_catraca.model.Parada parada : onibus.getParadas()) {
+                    paradasDTO.add(new ParadaDTO(
+                            parada.getId(),
+                            parada.getNome(),
+                            parada.getOrdem(),
+                            parada.getLatitude(),
+                            parada.getLongitude()
+                    ));
+                }
             }
+        } catch (LazyInitializationException e) {
+            // Coleção paradas não foi inicializada (LAZY) - retorna lista vazia
+            paradasDTO = new ArrayList<>();
         }
 
         return new OnibusResponseDTO(
