@@ -11,7 +11,7 @@
 const CONFIG = {
     API_BASE: '/api/onibus',
     EMPRESA_API_BASE: '/api/empresas',
-    POLL_INTERVAL: 5000, // 5 seconds
+    POLL_INTERVAL: 3000, // 3 seconds (sync com backend tick)
     MAX_QUANTITY: 15,
     TOAST_DURATION: 4000,
     SELECTORS: {
@@ -108,7 +108,6 @@ function getStatusClass(status) {
     const classes = {
         'EM_OPERACAO': 'status-operando',
         'EM_REPARO': 'status-reparo',
-        'AGUARDANDO_INICIO': 'status-aguardando',
         'PARADO': 'status-parado',
         'MANUTENCAO': 'status-manutencao'
     };
@@ -122,7 +121,6 @@ function getStatusText(status) {
     const texts = {
         'EM_OPERACAO': 'Em Operação',
         'EM_REPARO': 'Em Reparo',
-        'AGUARDANDO_INICIO': 'Aguardando Início',
         'PARADO': 'Parado',
         'MANUTENCAO': 'Manutenção'
     };
@@ -410,6 +408,9 @@ function renderBusCard(bus) {
 
             ${repairTimeHtml}
 
+            <!-- Visualização da rota circular com 15 paradas -->
+            ${renderRouteVisualization(bus)}
+
             <div class="card-timestamp">
                 <span class="timestamp-label">Última atualização</span>
                 <time class="timestamp-value" datetime="${bus.ultimaAtualizacao}">${relativeTime}</time>
@@ -424,6 +425,88 @@ function renderBusCard(bus) {
 }
 
 /**
+ * Renderiza visualização da rota circular com 15 paradas (0-14).
+ * Parada 0 = Garagem (visual distinto, sem embarque/desembarque).
+ * Paradas 1-14 = pontos comerciais.
+ * A parada atual do ônibus é destacada.
+ */
+function renderRouteVisualization(bus) {
+    const totalParadas = bus.paradas ? bus.paradas.length : 15;
+    const paradaAtualOrdem = bus.paradaAtual ? bus.paradaAtual.ordem : 0;
+
+    // Construir paradas ordenadas por ordem (0 = Garagem, 1-14 = comerciais)
+    const paradasOrdenadas = (bus.paradas || [])
+        .slice()
+        .sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
+
+    // Se não há paradas no banco, gerar 15 paradas virtuais (0-14)
+    const stops = paradasOrdenadas.length > 0
+        ? paradasOrdenadas
+        : Array.from({ length: totalParadas }, (_, i) => ({
+              ordem: i,
+              nome: i === 0 ? 'Garagem' : `Parada ${i}`
+          }));
+
+    const stopsHtml = stops.map((parada, idx) => {
+        const isGaragem = parada.ordem === 0;
+        const isAtual = parada.ordem === paradaAtualOrdem;
+        const classeParada = isGaragem
+            ? 'route-stop route-stop-garagem'
+            : 'route-stop';
+        const classeAtual = isAtual ? 'route-stop-atual' : '';
+        const iconeGaragem = isGaragem ? '🏠' : '🚏';
+
+        return `
+            <div class="${classeParada} ${classeAtual}" title="${parada.nome} (ordem ${parada.ordem})">
+                <div class="route-stop-dot"></div>
+                <div class="route-stop-label">${iconeGaragem}</div>
+                <div class="route-stop-name">${parada.nome}</div>
+            </div>
+        `;
+    }).join('');
+
+    // Linhas de conexão entre paradas (rota circular)
+    const conexoesHtml = stops.map((_, idx) => {
+        const proximo = (idx + 1) % stops.length;
+        const atualEhAtual = stops[idx].ordem === paradaAtualOrdem;
+        const proximoEhAtual = stops[proximo].ordem === paradaAtualOrdem;
+        const classeConexao = atualEhAtual || proximoEhAtual
+            ? 'route-connection route-connection-active'
+            : 'route-connection';
+        return `<div class="${classeConexao}"></div>`;
+    }).join('');
+
+    return `
+        <div class="route-visualization" aria-label="Rota do ônibus ${bus.prefixo}">
+            <div class="route-header">
+                <span class="route-title">Rota Circular</span>
+                <span class="route-stop-count">${stops.length} paradas</span>
+            </div>
+            <div class="route-container">
+                ${conexoesHtml}
+                <div class="route-stops">
+                    ${stopsHtml}
+                </div>
+            </div>
+            <div class="route-legend">
+                <span class="legend-item">
+                    <span class="legend-dot garagem"></span>
+                    Garagem (sem embarque/desembarque)
+                </span>
+                <span class="legend-item">
+                    <span class="legend-dot comercial"></span>
+                    Ponto comercial
+                </span>
+                <span class="legend-item">
+                    <span class="legend-dot atual"></span>
+                    Parada atual
+                </span>
+            </div>
+        </div>
+    `;
+}
+
+/**
  * Format repair time in seconds to human readable format
  */
 function formatRepairTime(seconds) {
@@ -431,6 +514,7 @@ function formatRepairTime(seconds) {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}min ${secs}s`;
+}
 }
 
 /**
@@ -1076,7 +1160,7 @@ function startPolling() {
 
     // Schedule recurring
     state.pollingTimer = setInterval(pollOnce, CONFIG.POLL_INTERVAL);
-    console.log('[Monitor] Polling iniciado (intervalo: 5s)');
+    console.log('[Monitor] Polling iniciado (intervalo: 3s)');
 }
 
 /**
