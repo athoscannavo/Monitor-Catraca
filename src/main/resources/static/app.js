@@ -39,7 +39,7 @@ const state = {
     toastId: 0,
     currentView: 'fleet', // 'fleet' | 'reports'
     selectedBusId: null,
-    reportType: 'danos' // 'danos' | 'passageiros-minuto' | 'alfabetico' | 'id' | 'paradas'
+    reportType: 'alfabetico' // 'alfabetico' | 'id'
 };
 
 // ========================================
@@ -140,10 +140,10 @@ function getStatusText(status) {
 function escapeHtml(text) {
     if (text === null || text === undefined) return '';
     return String(text)
-        .replace(/&/g, '&')
-        .replace(/</g, '<')
-        .replace(/>/g, '>')
-        .replace(/"/g, '"')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
         .replace(/'/g, '&#039;');
 }
 
@@ -482,7 +482,6 @@ function formatRepairTime(seconds) {
     const secs = seconds % 60;
     return `${mins}min ${secs}s`;
 }
-}
 
 /**
  * Render all buses to the grid
@@ -557,12 +556,12 @@ async function renderReportsView() {
             <section class="reports-section">
                 <div class="reports-header">
                     <button class="btn btn-back" id="backToFleet">
-                        <span class="btn-icon" aria-hidden="true">?</span> Voltar ‡ Frota
+                        <span class="btn-icon" aria-hidden="true">‚Üê</span> Voltar √† Frota
                     </button>
-                    <h2>Frota de ‘nibus</h2>
+                    <h2>Tabela da Frota</h2>
                 </div>
                 <div class="empty-state">
-                    <div class="empty-icon" aria-hidden="true">??</div>
+                    <div class="empty-icon" aria-hidden="true">üìä</div>
                     <p>Nenhuma empresa cadastrada.</p>
                 </div>
             </section>
@@ -581,14 +580,14 @@ async function renderReportsView() {
         <section class="reports-section">
             <div class="reports-header">
                 <button class="btn btn-back" id="backToFleet">
-                    <span class="btn-icon" aria-hidden="true">?</span> Voltar ‡ Frota
+                    <span class="btn-icon" aria-hidden="true">‚Üê</span> Voltar √† Frota
                 </button>
-                <h2>Frota de ‘nibus</h2>
+                <h2>Tabela da Frota</h2>
             </div>
 
             <div class="reports-tabs" role="tablist">
-                <button class="tab-btn ${state.reportType === 'alfabetico' ? 'active' : ''}" data-tab="alfabetico" role="tab">?? AlfabÈtico</button>
-                <button class="tab-btn ${state.reportType === 'id' ? 'active' : ''}" data-tab="id" role="tab">?? Por ID</button>
+                <button class="tab-btn ${state.reportType === 'alfabetico' ? 'active' : ''}" data-tab="alfabetico" role="tab">üî§ Alfab√©tico</button>
+                <button class="tab-btn ${state.reportType === 'id' ? 'active' : ''}" data-tab="id" role="tab">üî¢ Por ID</button>
             </div>
 
             <div class="ranking-table-container">
@@ -600,7 +599,7 @@ async function renderReportsView() {
                             <th scope="col">Status</th>
                             <th scope="col">Passageiros</th>
                             <th scope="col">Capacidade</th>
-                            <th scope="col">OcupaÁ„o</th>
+                            <th scope="col">Ocupa√ß√£o</th>
                             <th scope="col">Parada Atual</th>
                         </tr>
                     </thead>
@@ -676,7 +675,7 @@ function getRankingColumnHeader(type) {
  */
 function renderRankingRows(data) {
     if (!data || data.length === 0) {
-        return '<tr><td colspan="7" class="empty-ranking">Nenhum dado disponÌvel</td></tr>';
+        return '<tr><td colspan="7" class="empty-ranking">Nenhum dado dispon√≠vel</td></tr>';
     }
 
     let displayData = data;
@@ -694,7 +693,7 @@ function renderRankingRows(data) {
         const statusClass = getStatusClass(bus.status);
         const statusText = getStatusText(bus.status);
 
-        const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : 'ó';
+        const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : '‚Äî';
 
         return `
             <tr>
@@ -709,6 +708,7 @@ function renderRankingRows(data) {
         `;
     }).join('');
 }
+
 /**
  * Switch between fleet, reports, and analytics views
  */
@@ -930,7 +930,7 @@ function renderSingleBusUpdate(bus) {
  */
 function updateRepairTimeDisplay(card, bus) {
     let repairInfo = card.querySelector('.card-repair-info');
-    
+
     if (!repairInfo) {
         // Create repair info section if it doesn't exist
         repairInfo = document.createElement('div');
@@ -941,11 +941,11 @@ function updateRepairTimeDisplay(card, bus) {
             cardStops.insertAdjacentElement('afterend', repairInfo);
         }
     }
-    
+
     const repairTime = formatRepairTime(bus.tempoEmReparoSegundos || 0);
     const repairStart = bus.reparoInicioEm ? formatRelativeTime(bus.reparoInicioEm) : '‚Äî';
     const timeRemaining = Math.max(0, 30 - (bus.tempoEmReparoSegundos || 0));
-    
+
     repairInfo.innerHTML = `
         <div class="stop-info">
             <span class="stop-label">Tempo em Reparo:</span>
@@ -985,16 +985,16 @@ async function pollOnce() {
     try {
         const buses = await fetchBuses();
         state.buses = buses;
-        
+
         if (state.currentView === 'fleet') {
             renderFleetGrid(buses);
             renderSummaryStats(buses);
         }
-        
+
         updateLiveIndicator();
     } catch (error) {
         console.error('[Monitor] Falha no polling:', error);
-        
+
         // Distinguir erro de rede de erro HTTP (regra de neg√≥cio)
         if (error.message && error.message.startsWith('HTTP')) {
             showConnectionError();
@@ -1018,7 +1018,7 @@ function startPolling() {
 
     // Schedule recurring
     state.pollingTimer = setInterval(pollOnce, CONFIG.POLL_INTERVAL);
-    console.log('[Monitor] Polling iniciado (intervalo: 3s)');
+    console.log('[Monitor] Polling iniciado (intervalo: 2s)');
 }
 
 /**

@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="styles.css?v=2">
 </head>
 <body>
     <div class="bg-pattern"></div>
@@ -138,31 +138,18 @@
 
         <!-- View Relatórios -->
         <section class="view reports-view" id="viewReports" aria-labelledby="reports-title" role="region" hidden>
-            <div class="section-header">
-                <h2 id="reports-title">Relatórios & Rankings</h2>
-            </div>
-
-            <div class="reports-summary" id="reportsSummary">
-                <!-- Cards de resumo serão renderizados aqui -->
-            </div>
-
-            <div class="reports-tabs" role="tablist" id="reportsTabs">
-                <button class="tab-btn" data-tab="danos" role="tab" aria-selected="true">🔴 Por Danos</button>
-                <button class="tab-btn" data-tab="passageiros-minuto" role="tab">📈 Passageiros/Min</button>
-                <button class="tab-btn" data-tab="alfabetico" role="tab">🔤 Alfabético</button>
+            <div class="reports-tabs" role="tablist">
+                <button class="tab-btn" data-tab="alfabetico" role="tab" aria-selected="true">🔤 Alfabético</button>
                 <button class="tab-btn" data-tab="id" role="tab">🔢 Por ID</button>
-                <button class="tab-btn" data-tab="paradas" role="tab">🚏 Por Paradas</button>
             </div>
 
             <div class="ranking-table-container">
                 <table class="ranking-table" role="table">
                     <thead>
                         <tr>
-                            <th scope="col">Posição</th>
-                            <th scope="col">Prefixo</th>
+                            <th scope="col">ID</th>
                             <th scope="col">Linha</th>
                             <th scope="col">Status</th>
-                            <th scope="col">Valor</th>
                             <th scope="col">Passageiros</th>
                             <th scope="col">Capacidade</th>
                             <th scope="col">Ocupação</th>
@@ -221,6 +208,6 @@
 
     <div class="toast-container" id="toastContainer" role="region" aria-label="Notificações" aria-live="polite"></div>
 
-    <script src="app.js"></script>
+    <script src="app.js?v=2"></script>
 </body>
 </html>
