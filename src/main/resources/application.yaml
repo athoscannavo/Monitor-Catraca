@@ -27,4 +27,4 @@ spring:
 
 simulacao:
   tick:
-    rate: 3000
+    rate: 2000

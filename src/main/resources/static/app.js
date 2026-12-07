@@ -11,7 +11,7 @@
 const CONFIG = {
     API_BASE: '/api/onibus',
     EMPRESA_API_BASE: '/api/empresas',
-    POLL_INTERVAL: 3000, // 3 seconds (sync com backend tick)
+    POLL_INTERVAL: 2000, // 2 seconds (sync com backend tick)
     MAX_QUANTITY: 15,
     TOAST_DURATION: 4000,
     SELECTORS: {
@@ -108,6 +108,7 @@ function getStatusClass(status) {
     const classes = {
         'EM_OPERACAO': 'status-operando',
         'EM_REPARO': 'status-reparo',
+        'AGUARDANDO_INICIO': 'status-aguardando',
         'PARADO': 'status-parado',
         'MANUTENCAO': 'status-manutencao'
     };
@@ -121,6 +122,7 @@ function getStatusText(status) {
     const texts = {
         'EM_OPERACAO': 'Em Operação',
         'EM_REPARO': 'Em Reparo',
+        'AGUARDANDO_INICIO': 'Aguardando Início',
         'PARADO': 'Parado',
         'MANUTENCAO': 'Manutenção'
     };

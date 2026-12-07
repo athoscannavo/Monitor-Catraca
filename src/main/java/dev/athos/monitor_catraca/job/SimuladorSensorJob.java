@@ -92,18 +92,9 @@ public class SimuladorSensorJob {
                 return;
             }
 
-            if (!primeiroOnibus.jaPassouPelaParadaDoMeio()) {
-                log.debug("[AGUARDANDO] Ônibus {} (N.2) aguardando ônibus {} (N.1) chegar na parada do meio da linha {}",
-                        onibus.getPrefixo(), primeiroOnibus.getPrefixo(), onibus.getLinha());
-                onibusAguardandoInicio.add(onibus);
-                indiceInicializacao.decrementAndGet();
-                return;
-            }
-
-            log.info("[PARTIDA COORDENADA] Ônibus {} (N.2) autorizado a sair - ônibus {} (N.1) já está na parada {} da linha {}",
-                    onibus.getPrefixo(), primeiroOnibus.getPrefixo(),
-                    primeiroOnibus.getParadaDoMeio() != null ? primeiroOnibus.getParadaDoMeio().getNome() : "do meio",
-                    onibus.getLinha());
+            // N.1 j\u00e1 partiu, N.2 pode sair imediatamente (n\u00e3o espera parada do meio)
+            log.info("[PARTIDA COORDENADA] \u00d4nibus {} (N.2) autorizado a sair - \u00d4nibus {} (N.1) j\u00e1 partiu da linha {}",
+                    onibus.getPrefixo(), primeiroOnibus.getPrefixo(), onibus.getLinha());
         }
 
         try {
