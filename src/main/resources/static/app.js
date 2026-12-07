@@ -1116,8 +1116,15 @@ async function pollOnce() {
         updateLiveIndicator();
     } catch (error) {
         console.error('[Monitor] Falha no polling:', error);
-        showConnectionError();
-        showToast('error', 'Erro de conexão', 'Não foi possível sincronizar com a API. Tentando novamente em 5s...');
+        
+        // Distinguir erro de rede de erro HTTP (regra de negócio)
+        if (error.message && error.message.startsWith('HTTP')) {
+            showConnectionError();
+            showToast('error', 'Erro na API', error.message);
+        } else {
+            showConnectionError();
+            showToast('error', 'Erro de conexão', 'Não foi possível sincronizar com a API. Tentando novamente...');
+        }
     }
 }
 
