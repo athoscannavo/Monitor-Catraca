@@ -360,7 +360,7 @@ function renderBusCard(bus) {
                     <span class="occupancy-percent ${status}">${percent}%</span>
                 </div>
 
-                <div class="progress-track" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="200" aria-label="Ocupação do ônibus ${bus.prefixo}">
+                <div class="progress-track" role="progressbar" aria-valuenow="${percent}" aria-valuemin="0" aria-valuemax="${bus.capacidadeMaxima * 2}" aria-label="Ocupação do ônibus ${bus.prefixo}">
                     <div class="progress-bar ${status}" style="width: ${progressWidth}%"></div>
                 </div>
 
