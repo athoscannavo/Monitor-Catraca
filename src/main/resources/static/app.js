@@ -20,7 +20,6 @@ const CONFIG = {
         totalPassengers: '#totalPassengers',
         activeBuses: '#activeBuses',
         overcrowdedCount: '#overcrowdedCount',
-        fleetCount: '#fleetCount',
         lastSync: '#lastSync',
         liveIndicator: '#liveIndicator',
         toastContainer: '#toastContainer'
@@ -346,7 +345,6 @@ function renderBusCard(bus) {
 
             <div class="card-status-row">
                 <span class="status-badge ${statusClass}">${statusText}</span>
-                ${bus.contadorDanosSuperlotacao > 0 ? `<span class="damage-badge">⚠ ${bus.contadorDanosSuperlotacao} dano(s)</span>` : ''}
             </div>
 
             <div class="card-occupancy">
@@ -372,14 +370,6 @@ function renderBusCard(bus) {
                     <span class="stop-label">Parada Atual:</span>
                     <span class="stop-value">${paradaAtual} (${paradaOrdem}/${totalParadas})</span>
                 </div>
-                <div class="stop-info">
-                    <span class="stop-label">Média/min:</span>
-                    <span class="stop-value">${bus.totalPassageirosMinuto ? bus.totalPassageirosMinuto.toFixed(1) : '0.0'}</span>
-                </div>
-                <div class="stop-info">
-                    <span class="stop-label">Tempo op.:</span>
-                    <span class="stop-value">${bus.minutosEmOperacao || 0} min</span>
-                </div>
             </div>
 
             ${repairTimeHtml}
@@ -390,11 +380,6 @@ function renderBusCard(bus) {
             <div class="card-timestamp">
                 <span class="timestamp-label">Última atualização</span>
                 <time class="timestamp-value" datetime="${bus.ultimaAtualizacao}">${relativeTime}</time>
-            </div>
-
-            <div class="sensor-info">
-                <span class="sensor-badge">📡 Sensor Ativo</span>
-                <span class="last-update">Última leitura: ${relativeTime}</span>
             </div>
         </article>
     `;
@@ -521,7 +506,6 @@ function renderSummaryStats(buses) {
     elements.totalPassengers.textContent = formatNumber(totalPassengers);
     elements.activeBuses.textContent = formatNumber(activeBuses);
     elements.overcrowdedCount.textContent = formatNumber(overcrowded);
-    elements.fleetCount.textContent = `${buses.length} ônibus`;
 }
 
 /**
