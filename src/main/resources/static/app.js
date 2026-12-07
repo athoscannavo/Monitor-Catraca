@@ -549,7 +549,6 @@ async function renderReportsView() {
     const viewReports = document.getElementById('viewReports');
     if (!viewReports) return;
 
-    // Get first empresa for rankings
     const empresas = await fetchEmpresas();
     const empresaId = empresas.length > 0 ? empresas[0].id : null;
 
@@ -558,12 +557,12 @@ async function renderReportsView() {
             <section class="reports-section">
                 <div class="reports-header">
                     <button class="btn btn-back" id="backToFleet">
-                        <span class="btn-icon" aria-hidden="true">←</span> Voltar à Frota
+                        <span class="btn-icon" aria-hidden="true">?</span> Voltar � Frota
                     </button>
-                    <h2>Relatórios & Rankings</h2>
+                    <h2>Frota de �nibus</h2>
                 </div>
                 <div class="empty-state">
-                    <div class="empty-icon" aria-hidden="true">📊</div>
+                    <div class="empty-icon" aria-hidden="true">??</div>
                     <p>Nenhuma empresa cadastrada.</p>
                 </div>
             </section>
@@ -572,61 +571,41 @@ async function renderReportsView() {
         return;
     }
 
-    // Fetch counters
-    const counters = await fetchEmpresaCounters(empresaId);
-
-    // Fetch current ranking
+    // Fetch current ranking based on report type
     const rankingData = await fetchRanking(empresaId, state.reportType);
+
+    // Reorganize: N.2 must come right after its corresponding N.1
+    const sortedData = sortBusesByLineAndOrder(rankingData);
 
     viewReports.innerHTML = `
         <section class="reports-section">
             <div class="reports-header">
                 <button class="btn btn-back" id="backToFleet">
-                    <span class="btn-icon" aria-hidden="true">←</span> Voltar à Frota
+                    <span class="btn-icon" aria-hidden="true">?</span> Voltar � Frota
                 </button>
-                <h2>Relatórios & Rankings</h2>
-            </div>
-
-            <div class="reports-summary">
-                <div class="summary-card">
-                    <span class="summary-label">Ônibus Ativos</span>
-                    <span class="summary-value">${counters.ativos}/${counters.limiteAtivos}</span>
-                </div>
-                <div class="summary-card">
-                    <span class="summary-label">Total Registrados</span>
-                    <span class="summary-value">${counters.total}/${counters.limiteTotal}</span>
-                </div>
-                <div class="summary-card">
-                    <span class="summary-label">Capacidade do Programa</span>
-                    <span class="summary-value">${counters.total}/200</span>
-                </div>
+                <h2>Frota de �nibus</h2>
             </div>
 
             <div class="reports-tabs" role="tablist">
-                <button class="tab-btn ${state.reportType === 'danos' ? 'active' : ''}" data-tab="danos" role="tab">🔴 Por Danos</button>
-                <button class="tab-btn ${state.reportType === 'passageiros-minuto' ? 'active' : ''}" data-tab="passageiros-minuto" role="tab">📈 Passageiros/Min</button>
-                <button class="tab-btn ${state.reportType === 'alfabetico' ? 'active' : ''}" data-tab="alfabetico" role="tab">🔤 Alfabético</button>
-                <button class="tab-btn ${state.reportType === 'id' ? 'active' : ''}" data-tab="id" role="tab">🔢 Por ID</button>
-                <button class="tab-btn ${state.reportType === 'paradas' ? 'active' : ''}" data-tab="paradas" role="tab">🚏 Por Paradas</button>
+                <button class="tab-btn ${state.reportType === 'alfabetico' ? 'active' : ''}" data-tab="alfabetico" role="tab">?? Alfab�tico</button>
+                <button class="tab-btn ${state.reportType === 'id' ? 'active' : ''}" data-tab="id" role="tab">?? Por ID</button>
             </div>
 
             <div class="ranking-table-container">
                 <table class="ranking-table" role="table">
                     <thead>
                         <tr>
-                            <th>Posição</th>
-                            <th>Prefixo</th>
-                            <th>Linha</th>
-                            <th>Status</th>
-                            <th>${getRankingColumnHeader(state.reportType)}</th>
-                            <th>Passageiros</th>
-                            <th>Capacidade</th>
-                            <th>Ocupação</th>
-                            <th>Parada Atual</th>
+                            <th scope="col">ID</th>
+                            <th scope="col">Linha</th>
+                            <th scope="col">Status</th>
+                            <th scope="col">Passageiros</th>
+                            <th scope="col">Capacidade</th>
+                            <th scope="col">Ocupa��o</th>
+                            <th scope="col">Parada Atual</th>
                         </tr>
                     </thead>
                     <tbody id="rankingBody">
-                        ${renderRankingRows(rankingData)}
+                        ${renderRankingRows(sortedData)}
                     </tbody>
                 </table>
             </div>
@@ -644,126 +623,41 @@ async function renderReportsView() {
 }
 
 /**
- * Render analytics section
+ * Sort buses so that bus N.2 comes right after its corresponding N.1.
+ * Groups by line number prefix and orders by ordem da linha (1 before 2).
  */
-function renderAnalyticsView() {
-    const viewAnalytics = document.getElementById('viewAnalytics');
-    if (!viewAnalytics) return;
+function sortBusesByLineAndOrder(buses) {
+    if (!buses || buses.length === 0) return buses;
 
-    const empresaId = state.empresas.length > 0 ? state.empresas[0].id : null;
+    const groups = new Map();
+    buses.forEach(bus => {
+        const prefixo = bus.prefixo || '';
+        const baseMatch = prefixo.match(/^(\d+)\s*N\.\s*\d/);
+        const base = baseMatch ? baseMatch[1] : prefixo;
+        if (!groups.has(base)) groups.set(base, []);
+        groups.get(base).push(bus);
+    });
 
-    if (!empresaId) {
-        viewAnalytics.innerHTML = `
-            <section class="analytics-section">
-                <div class="analytics-header">
-                    <button class="btn btn-back" id="backToFleet">
-                        <span class="btn-icon" aria-hidden="true">←</span> Voltar à Frota
-                    </button>
-                    <h2>Análise de Superlotação</h2>
-                </div>
-                <div class="empty-state">
-                    <div class="empty-icon" aria-hidden="true">📊</div>
-                    <p>Nenhuma empresa cadastrada.</p>
-                </div>
-            </section>
-        `;
-        document.getElementById('backToFleet').addEventListener('click', () => switchView('fleet'));
-        return;
-    }
+    const result = [];
+    groups.forEach(group => {
+        group.sort((a, b) => {
+            const ordemA = a.numeroOrdemLinha || 1;
+            const ordemB = b.numeroOrdemLinha || 1;
+            return ordemA - ordemB;
+        });
+        result.push(...group);
+    });
 
-    // Fetch global stats (calculado localmente a partir dos ônibus já carregados)
-    const globais = calcularEstatisticasGlobais(state.buses);
-    const paradasDano = obterParadasDano();
-    const trajetos = obterHistoricoTrajetos();
-
-    viewAnalytics.innerHTML = `
-        <section class="analytics-section">
-            <div class="analytics-header">
-                <button class="btn btn-back" id="backToFleet">
-                    <span class="btn-icon" aria-hidden="true">←</span> Voltar à Frota
-                </button>
-                <h2>Análise de Superlotação</h2>
-            </div>
-
-            <div class="stats-grid">
-                <div class="stat-card highlight">
-                    <span class="stat-label">Média Superlotação</span>
-                    <span class="stat-value">${globais.mediaSuperlotacao?.toFixed(1) || 0}%</span>
-                </div>
-                <div class="stat-card highlight">
-                    <span class="stat-label">Pico Superlotação</span>
-                    <span class="stat-value">${globais.picoSuperlotacao?.toFixed(1) || 0}%</span>
-                </div>
-                <div class="stat-card alert">
-                    <span class="stat-label">Total Danos</span>
-                    <span class="stat-value">${globais.totalDanos || 0}</span>
-                </div>
-            </div>
-
-            <section class="paradas-criticas">
-                <h3>Paradas Críticas (Mais Danos)</h3>
-                <div class="paradas-chart" id="paradasChart">
-                    ${paradasDano.map((p, i) => `
-                        <div class="parada-bar">
-                            <span class="parada-name">${p.nome}</span>
-                            <div class="bar-container">
-                                <div class="bar-fill" style="width: ${(p.danos / Math.max(...paradasDano.map(p => p.danos), 1)) * 100}%"></div>
-                            </div>
-                            <span class="parada-count">${p.danos} danos</span>
-                        </div>
-                    `).join('')}
-                </div>
-            </section>
-
-            <section class="trajetos-historico">
-                <h3>Histórico de Trajetos</h3>
-                <table class="ranking-table">
-                    <thead>
-                        <tr>
-                            <th>Ônibus</th>
-                            <th>Início</th>
-                            <th>Fim</th>
-                            <th>Média Superlotação</th>
-                            <th>Pico</th>
-                            <th>Danos</th>
-                        </tr>
-                    </thead>
-                    <tbody id="trajetosBody">
-                        ${renderTrajetosRows(trajetos)}
-                    </tbody>
-                </table>
-            </section>
-        </section>
-    `;
-
-    // Attach event listeners
-    document.getElementById('backToFleet').addEventListener('click', () => switchView('fleet'));
+    return result;
 }
 
 /**
- * Render trajetos rows for analytics
+ * Get alphabetical sort key: consider only what comes after the prefix (N.1 or N.2).
+ * Extracts the line name ignoring the bus number and N.1/N.2 suffix.
  */
-function renderTrajetosRows(trajetos) {
-    if (!trajetos || trajetos.length === 0) {
-        return '<tr><td colspan="6" class="empty-ranking">Nenhum trajeto registrado</td></tr>';
-    }
-
-    return trajetos.map(t => {
-        const media = t.mediaSuperlotacao ? t.mediaSuperlotacao.toFixed(1) : '0.0';
-        const pico = t.picoSuperlotacao ? t.picoSuperlotacao.toFixed(1) : '0.0';
-        const status = t.mediaSuperlotacao > 20 ? 'high' : t.mediaSuperlotacao > 0 ? 'high' : 'normal';
-        
-        return `
-            <tr>
-                <td><strong>#${t.onibusPrefixo || 'N/A'}</strong></td>
-                <td>${formatDateTime(t.inicioTrajeto)}</td>
-                <td>${t.fimTrajeto ? formatDateTime(t.fimTrajeto) : 'Em andamento'}</td>
-                <td><span class="occupancy-percent ${getStatusClass(t.mediaSuperlotacao)}">${media}%</span></td>
-                <td>${t.picoSuperlotacao?.toFixed(1) || '0.0'}%</td>
-                <td>${t.totalDanos || 0}</td>
-            </tr>
-        `;
-    }).join('');
+function getAlphaSortKey(bus) {
+    const linha = bus.linha || '';
+    return linha.trim().toLowerCase();
 }
 
 /**
@@ -771,11 +665,8 @@ function renderTrajetosRows(trajetos) {
  */
 function getRankingColumnHeader(type) {
     const headers = {
-        'danos': 'Danos',
-        'passageiros-minuto': 'Média/Min',
         'alfabetico': 'Ordem',
-        'id': 'ID',
-        'paradas': 'Nº Paradas'
+        'id': 'ID'
     };
     return headers[type] || 'Valor';
 }
@@ -785,43 +676,31 @@ function getRankingColumnHeader(type) {
  */
 function renderRankingRows(data) {
     if (!data || data.length === 0) {
-        return '<tr><td colspan="9" class="empty-ranking">Nenhum dado disponível</td></tr>';
+        return '<tr><td colspan="7" class="empty-ranking">Nenhum dado dispon�vel</td></tr>';
     }
 
-    return data.map((bus, index) => {
+    let displayData = data;
+    if (state.reportType === 'alfabetico') {
+        displayData = [...data].sort((a, b) => {
+            const keyA = getAlphaSortKey(a);
+            const keyB = getAlphaSortKey(b);
+            return keyA.localeCompare(keyB);
+        });
+    }
+
+    return displayData.map((bus) => {
         const percent = calculateOccupancy(bus.passageirosAtuais, bus.capacidadeMaxima);
         const status = getOccupancyStatus(percent);
         const statusClass = getStatusClass(bus.status);
         const statusText = getStatusText(bus.status);
 
-        let rankingValue = '';
-        switch (state.reportType) {
-            case 'danos':
-                rankingValue = bus.contadorDanosSuperlotacao || 0;
-                break;
-            case 'passageiros-minuto':
-                rankingValue = bus.totalPassageirosMinuto ? bus.totalPassageirosMinuto.toFixed(1) : '0.0';
-                break;
-            case 'alfabetico':
-                rankingValue = bus.prefixo;
-                break;
-            case 'id':
-                rankingValue = bus.id;
-                break;
-            case 'paradas':
-                rankingValue = bus.paradas ? bus.paradas.length : 15;
-                break;
-        }
-
-        const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : '—';
+        const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : '�';
 
         return `
             <tr>
-                <td class="rank-position">#${index + 1}</td>
-                <td><strong>#${bus.prefixo}</strong></td>
+                <td class="rank-id">#${bus.id}</td>
                 <td>${escapeHtml(bus.linha)}</td>
                 <td><span class="status-badge ${statusClass}">${statusText}</span></td>
-                <td class="rank-value">${rankingValue}</td>
                 <td>${bus.passageirosAtuais}</td>
                 <td>${bus.capacidadeMaxima}</td>
                 <td><span class="occupancy-percent ${status}" aria-label="${getOccupancyLabel(percent)}">${percent}% <span class="visually-hidden">${getOccupancyLabel(percent)}</span></span></td>
@@ -830,7 +709,6 @@ function renderRankingRows(data) {
         `;
     }).join('');
 }
-
 /**
  * Switch between fleet, reports, and analytics views
  */
