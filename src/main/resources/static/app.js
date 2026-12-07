@@ -256,68 +256,42 @@ async function fetchEmpresaCounters(empresaId) {
 // ========================================
 
 /**
- * Fetch global statistics for an empresa
+ * Calcula estatísticas globais a partir dos dados de ônibus já carregados
+ * (substitui endpoint inexistente /api/onibus/empresa/{id}/estatisticas)
  */
-async function fetchEstatisticasGlobais(empresaId) {
-    try {
-        const response = await fetch(`${CONFIG.API_BASE}/empresa/${empresaId}/estatisticas`, {
-            headers: { 'Accept': 'application/json' },
-            cache: 'no-cache'
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        return await response.json();
-    } catch (error) {
-        console.error('[Monitor] Erro ao buscar estatísticas globais:', error);
+function calcularEstatisticasGlobais(buses) {
+    if (!buses || buses.length === 0) {
         return { mediaSuperlotacao: 0, picoSuperlotacao: 0, totalDanos: 0 };
     }
+
+    const ocupacoes = buses.map(b => {
+        if (!b.capacidadeMaxima || b.capacidadeMaxima === 0) return 0;
+        return (b.passageirosAtuais / b.capacidadeMaxima) * 100;
+    });
+
+    const mediaSuperlotacao = ocupacoes.reduce((a, b) => a + b, 0) / ocupacoes.length;
+    const picoSuperlotacao = Math.max(...ocupacoes);
+    const totalDanos = buses.reduce((a, b) => a + (b.contadorDanosSuperlotacao || 0), 0);
+
+    return { mediaSuperlotacao, picoSuperlotacao, totalDanos };
 }
 
 /**
- * Fetch paradas with damage stats for an empresa
+ * Retorna paradas com dano a partir dos dados locais.
+ * Endpoint /estatisticas/paradas-dano não existe no back-end;
+ * retorna array vazio até que seja implementado.
  */
-async function fetchParadasDano(empresaId) {
-    try {
-        const response = await fetch(`${CONFIG.API_BASE}/empresa/${empresaId}/estatisticas/paradas-dano`, {
-            headers: { 'Accept': 'application/json' },
-            cache: 'no-cache'
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        return Array.isArray(data) ? data : [];
-    } catch (error) {
-        console.error('[Monitor] Erro ao buscar paradas com dano:', error);
-        return [];
-    }
+function obterParadasDano() {
+    return [];
 }
 
 /**
- * Fetch trajeto history for all onibus in an empresa
+ * Retorna histórico de trajetos a partir dos dados locais.
+ * Endpoint /trajetos não existe no back-end;
+ * retorna array vazio até que seja implementado.
  */
-async function fetchHistoricoTrajetos() {
-    try {
-        const response = await fetch(`${CONFIG.API_BASE}/trajetos`, {
-            headers: { 'Accept': 'application/json' },
-            cache: 'no-cache'
-        });
-
-        if (!response.ok) {
-            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
-        }
-
-        const data = await response.json();
-        return Array.isArray(data) ? data : [];
-    } catch (error) {
-        console.error('[Monitor] Erro ao buscar histórico de trajetos:', error);
-        return [];
-    }
+function obterHistoricoTrajetos() {
+    return [];
 }
 
 // ========================================
@@ -682,7 +656,7 @@ async function renderReportsView() {
 /**
  * Render analytics section
  */
-async function renderAnalyticsView() {
+function renderAnalyticsView() {
     const viewAnalytics = document.getElementById('viewAnalytics');
     if (!viewAnalytics) return;
 
@@ -707,10 +681,10 @@ async function renderAnalyticsView() {
         return;
     }
 
-    // Fetch global stats
-    const globais = await fetchEstatisticasGlobais(empresaId);
-    const paradasDano = await fetchParadasDano(empresaId);
-    const trajetos = await fetchHistoricoTrajetos();
+    // Fetch global stats (calculado localmente a partir dos ônibus já carregados)
+    const globais = calcularEstatisticasGlobais(state.buses);
+    const paradasDano = obterParadasDano();
+    const trajetos = obterHistoricoTrajetos();
 
     viewAnalytics.innerHTML = `
         <section class="analytics-section">
