@@ -3,6 +3,8 @@ package dev.athos.monitor_catraca.dto;
 import dev.athos.monitor_catraca.model.StatusOnibus;
 import java.math.BigDecimal;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 public class OnibusResponseDTO {
 
@@ -14,6 +16,7 @@ public class OnibusResponseDTO {
     private StatusOnibus status;
     private Integer contadorDanosSuperlotacao;
     private ParadaDTO paradaAtual;
+    private List<ParadaDTO> paradas;
     private BigDecimal totalPassageirosMinuto;
     private Integer minutosEmOperacao;
     private LocalDateTime ultimaAtualizacao;
@@ -27,6 +30,7 @@ public class OnibusResponseDTO {
     public OnibusResponseDTO(Long id, String prefixo, String linha, Integer capacidadeMaxima,
                              Integer passageirosAtuais, StatusOnibus status,
                              Integer contadorDanosSuperlotacao, ParadaDTO paradaAtual,
+                             List<ParadaDTO> paradas,
                              BigDecimal totalPassageirosMinuto, Integer minutosEmOperacao,
                              LocalDateTime ultimaAtualizacao, Integer tempoEmReparoSegundos,
                              LocalDateTime reparoInicioEm, Integer numeroOrdemLinha) {
@@ -38,6 +42,7 @@ public class OnibusResponseDTO {
         this.status = status;
         this.contadorDanosSuperlotacao = contadorDanosSuperlotacao;
         this.paradaAtual = paradaAtual;
+        this.paradas = paradas;
         this.totalPassageirosMinuto = totalPassageirosMinuto;
         this.minutosEmOperacao = minutosEmOperacao;
         this.ultimaAtualizacao = ultimaAtualizacao;
@@ -58,6 +63,19 @@ public class OnibusResponseDTO {
             );
         }
 
+        List<ParadaDTO> paradasDTO = new ArrayList<>();
+        if (onibus.getParadas() != null) {
+            for (dev.athos.monitor_catraca.model.Parada parada : onibus.getParadas()) {
+                paradasDTO.add(new ParadaDTO(
+                        parada.getId(),
+                        parada.getNome(),
+                        parada.getOrdem(),
+                        parada.getLatitude(),
+                        parada.getLongitude()
+                ));
+            }
+        }
+
         return new OnibusResponseDTO(
                 onibus.getId(),
                 onibus.getPrefixo(),
@@ -67,6 +85,7 @@ public class OnibusResponseDTO {
                 onibus.getStatus(),
                 onibus.getContadorDanosSuperlotacao(),
                 paradaDTO,
+                paradasDTO,
                 onibus.getTotalPassageirosMinuto(),
                 onibus.getMinutosEmOperacao(),
                 onibus.getUltimaAtualizacao(),
@@ -85,6 +104,7 @@ public class OnibusResponseDTO {
     public StatusOnibus getStatus() { return status; }
     public Integer getContadorDanosSuperlotacao() { return contadorDanosSuperlotacao; }
     public ParadaDTO getParadaAtual() { return paradaAtual; }
+    public List<ParadaDTO> getParadas() { return paradas; }
     public BigDecimal getTotalPassageirosMinuto() { return totalPassageirosMinuto; }
     public Integer getMinutosEmOperacao() { return minutosEmOperacao; }
     public LocalDateTime getUltimaAtualizacao() { return ultimaAtualizacao; }
