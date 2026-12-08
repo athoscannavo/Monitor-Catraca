@@ -383,7 +383,7 @@ function renderBusCard(bus) {
             ${repairTimeHtml}
 
             <!-- Botão para abrir rota no mobile -->
-            <button class="btn btn-mobile" data-bus-id="${bus.id}" onclick="abrirNoMobile(${bus.id}, ${bus.passageirosAtuais}, ${bus.capacidadeMaxima}, ${bus.paradaAtual ? bus.paradaAtual.ordem : 0}, ${bus.paradas ? bus.paradas.length : 15})">
+            <button class="btn btn-mobile" data-bus-id="${bus.id}" onclick="selecionarOnibusParaMobile(${bus.id})">
                 📱 Exibir em mobile
             </button>
 

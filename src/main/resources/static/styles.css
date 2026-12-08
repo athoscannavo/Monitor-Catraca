@@ -2818,4 +2818,33 @@ body {
          0 % ,   1 0 0 %   {   b o x - s h a d o w :   0   2 p x   8 p x   r g b a ( 2 4 1 ,   1 9 6 ,   1 5 ,   0 . 4 ) ;   }  
          5 0 %   {   b o x - s h a d o w :   0   4 p x   1 6 p x   r g b a ( 2 4 1 ,   1 9 6 ,   1 5 ,   0 . 7 ) ;   }  
  }  
- 
+ /* Botão "Exibir em mobile" nos cards */
+.btn-mobile {
+    width: 100%;
+    padding: var(--space-xs) var(--space-md);
+    background: var(--color-btn-bg);
+    border: 1px solid var(--color-border-glow);
+    color: var(--color-text-main);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    cursor: pointer;
+    border-radius: var(--radius-md);
+    transition: all var(--transition-fast);
+    text-align: center;
+}
+
+.btn-mobile:hover {
+    background: var(--color-cyan);
+    color: var(--color-dark-blue);
+    border-color: var(--color-cyan);
+    transform: translateY(-2px);
+}
+
+.btn-mobile:active {
+    transform: translateY(0);
+}
+
+.btn-mobile:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
