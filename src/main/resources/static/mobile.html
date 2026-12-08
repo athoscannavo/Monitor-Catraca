@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="description" content="Monitor Catraca - Monitor de ônibus em tempo real">
+    <title>Monitor Catraca - Rota</title>
+    <link rel="stylesheet" href="styles.css?v=3">
+</head>
+<body>
+    <div class="mobile-container">
+        <!-- Cabeçalho -->
+        <div class="mobile-header">
+            <h1 id="linha-titulo">Linha <span id="linha-texto"></span></h1>
+            <div class="linha-info">
+                <span id="parada-usuario-label">Sua parada: <span id="parada-usuario-numero">--</span></span>
+            </div>
+        </div>
+
+        <!-- Card principal -->
+        <div class="mobile-card">
+            <div class="mobile-card-header">
+                <span class="mobile-card-title">Ônibus <span id="bus-prefixo">--</span></span>
+                <span class="mobile-card-status status-operando" id="bus-status-badge">Em Operação</span>
+            </div>
+
+            <div class="mobile-card-details">
+                <div class="mobile-card-detail">
+                    <span class="label">Parada atual</span>
+                    <span class="value distance-large" id="parada-atual-valor">--</span>
+                </div>
+                <div class="mobile-card-detail">
+                    <span class="label">Lotação</span>
+                    <span class="value distance-large" id="lotacao-valor">--</span>
+                </div>
+            </div>
+
+            <div class="mobile-card-detail">
+                <span class="label">Distância</span>
+                <span class="value distance-large" id="distancia-valor">--</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Obter parâmetros da URL
+        const params = new URLSearchParams(window.location.search);
+        const onibusId = parseInt(params.get('id'));
+        const paradaUsuario = parseInt(params.get('paradaUsuario'));
+
+        // Elementos DOM
+        const linhaTitulo = document.getElementById('linha-titulo');
+        const linhaTexto = document.getElementById('linha-texto');
+        const paradaUsuarioNumero = document.getElementById('parada-usuario-numero');
+        const prefixoSpan = document.getElementById('bus-prefixo');
+        const statusBadge = document.getElementById('bus-status-badge');
+        const paradaAtualValor = document.getElementById('parada-atual-valor');
+        const lotacaoValor = document.getElementById('lotacao-valor');
+        const distanciaValor = document.getElementById('distancia-valor');
+
+        // Estado atual
+        let dadosOnibus = null;
+
+        // Função para validar entrada
+        function validarParada(numeroParada, totalParadas) {
+            const num = Number.parseInt(numeroParada, 10);
+            if (isNaN(num) || !Number.isInteger(num) || num <= 0 || num > totalParadas) {
+                return null;
+            }
+            return num;
+        }
+
+        // Calcular distância até a parada do usuário considerando rota circular
+        function calcularDistancia(paradaAtualOrdem, paradaUsuarioOrdem, totalParadas) {
+            if (paradaAtualOrdem === null || paradaAtualOrdem === undefined) return null;
+            if (paradaUsuarioOrdem === paradaAtualOrdem) return 0;
+            if (paradaUsuarioOrdem > paradaAtualOrdem) {
+                return paradaUsuarioOrdem - paradaAtualOrdem;
+            } else {
+                // Voltou a parada do usuário - precisa completar a volta
+                return (totalParadas - paradaAtualOrdem) + paradaUsuarioOrdem;
+            }
+        }
+
+        // Formatar texto da distância
+        function formatarDistancia(distancia) {
+            if (distancia === null || distancia === undefined) return '--';
+            if (distancia === 0) return 'Chegando na parada';
+            if (distancia === 1) return '1 parada de distância';
+            return distancia + ' paradas de distância';
+        }
+
+        // Buscar dados do ônibus da API
+        async function buscarOnibus() {
+            try {
+                const response = await fetch('/api/onibus', {
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-cache'
+                });
+                if (!response.ok) {
+                    throw new Error('HTTP ' + response.status);
+                }
+                const data = await response.json();
+                const onibus = data.find(b => b.id === onibusId);
+                if (!onibus) {
+                    document.body.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--color-text-main);"><h2>Ônibus não encontrado</h2><p>O ônibus com ID <strong>' + onibusId + '</strong> não foi encontrado.</p></div>';
+                    return;
+                }
+                dadosOnibus = onibus;
+                atualizarInterface(onibus);
+            } catch (error) {
+                console.error('[Monitor] Erro ao buscar ônibus:', error);
+                document.body.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--color-text-main);"><h2>Erro de conexão</h2><p>Não foi possível carregar os dados do ônibus.</p></div>';
+            }
+        }
+
+        // Atualizar interface com dados do ônibus
+        function atualizarInterface(onibus) {
+            linhaTexto.textContent = escapeHtml(onibus.linha);
+            linhaTitulo.textContent = 'Linha ' + escapeHtml(onibus.linha);
+            prefixoSpan.textContent = onibus.prefixo;
+            paradaUsuarioNumero.textContent = paradaUsuario;
+
+            // Status
+            const statusClass = getStatusClass(onibus.status);
+            const statusText = getStatusText(onibus.status);
+            const statusBadge = document.getElementById('bus-status-badge');
+            statusBadge.className = 'mobile-card-status ' + statusClass;
+            statusBadge.textContent = statusText;
+
+            // Parada atual
+            const paradaAtual = onibus.paradaAtual ? onibus.paradaAtual.nome : '—';
+            const paradaAtualOrdem = onibus.paradaAtual ? onibus.paradaAtual.ordem : null;
+            paradaAtualValor.textContent = paradaAtual + (paradaAtualOrdem !== null ? ' (Parada ' + paradaAtualOrdem + ')' : '');
+
+            // Lotação
+            const percent = calculateOccupancy(onibus.passageirosAtuais, onibus.capacidadeMaxima);
+            const lotacaoValor = document.getElementById('lotacao-valor');
+            lotacaoValor.textContent = onibus.passageirosAtuais + '/' + onibus.capacidadeMaxima;
+            if (onibus.passageirosAtuais > onibus.capacidadeMaxima) {
+                lotacaoValor.className = 'value distance-critical';
+            } else {
+                lotacaoValor.className = 'value distance-large';
+            }
+
+            // Distância até parada do usuário
+            const distancia = calcularDistancia(paradaAtualOrdem, paradaUsuario, onibus.paradas ? onibus.paradas.length : 15);
+            distanciaValor.textContent = formatarDistancia(distancia);
+            if (distancia === 0) {
+                distanciaValor.className = 'value distance-critical';
+            } else if (distancia === 1) {
+                distanciaValor.className = 'value distance-large';
+            } else {
+                distanciaValor.className = 'value distance-large';
+            }
+        }
+
+        // Funções utilitárias
+        function calculateOccupancy(passageiros, capacidade) {
+            if (!capacidade || capacidade === 0) return 0;
+            return Math.round((passageiros / capacidade) * 100);
+        }
+
+        function getStatusClass(status) {
+            const classes = {
+                'EM_OPERACAO': 'status-operando',
+                'EM_REPARO': 'status-reparo',
+                'AGUARDANDO_INICIO': 'status-aguardando',
+                'PARADO': 'status-parado',
+                'MANUTENCAO': 'status-manutencao'
+            };
+            return classes[status] || 'status-desconhecido';
+        }
+
+        function getStatusText(status) {
+            const texts = {
+                'EM_OPERACAO': 'Em Operação',
+                'EM_REPARO': 'Em Reparo',
+                'AGUARDANDO_INICIO': 'Aguardando Início',
+                'PARADO': 'Parado',
+                'MANUTENCAO': 'Manutenção'
+            };
+            return texts[status] || status;
+        }
+
+        function escapeHtml(text) {
+            if (text === null || text === undefined) return '';
+            return String(text)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        // Inicialização
+        if (onibusId && paradaUsuario !== null && !isNaN(paradaUsuario)) {
+            // Validar parada contra o total de paradas após carregar os dados
+            buscarOnibus();
+        } else {
+            document.body.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--color-text-main);"><h2>Parâmetros inválidos</h2><p>Parâmetros inválidos na URL. Use: /mobile.html?id=ID&paradaUsuario=NÚMERO</p></div>';
+        }
+
+        // Atualizar a cada 2 segundos (mesmo intervalo do painel principal)
+        setInterval(() => {
+            if (dadosOnibus) {
+                // Buscar dados atualizados
+                fetch('/api/onibus', {
+                    headers: { 'Accept': 'application/json' },
+                    cache: 'no-cache'
+                }).then(response => response.json())
+                .then(data => {
+                    const onibus = data.find(b => b.id === onibusId);
+                    if (onibus) {
+                        dadosOnibus = onibus;
+                        atualizarInterface(onibus);
+                    }
+                }).catch(err => console.error('[Monitor] Erro ao atualizar:', err));
+            }
+        }, 2000);
+    </script>
+</body>
+</html>

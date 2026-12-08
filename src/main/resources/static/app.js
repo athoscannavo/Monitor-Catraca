@@ -382,8 +382,10 @@ function renderBusCard(bus) {
 
             ${repairTimeHtml}
 
-            <!-- Visualização da rota circular com 15 paradas -->
-            ${renderRouteVisualization(bus)}
+            <!-- Botão para abrir rota no mobile -->
+            <button class="btn btn-mobile" data-bus-id="${bus.id}" onclick="abrirNoMobile(${bus.id}, ${bus.passageirosAtuais}, ${bus.capacidadeMaxima}, ${bus.paradaAtual ? bus.paradaAtual.ordem : 0}, ${bus.paradas ? bus.paradas.length : 15})">
+                📱 Exibir em mobile
+            </button>
 
             <div class="card-timestamp">
                 <span class="timestamp-label">Última atualização</span>
@@ -394,87 +396,8 @@ function renderBusCard(bus) {
 }
 
 /**
- * Renderiza visualização da rota circular com 15 paradas (0-14).
- * Parada 0 = Garagem (visual distinto, sem embarque/desembarque).
- * Paradas 1-14 = pontos comerciais.
- * A parada atual do ônibus é destacada.
+ * Format repair time in seconds to human readable format
  */
-function renderRouteVisualization(bus) {
-    const totalParadas = bus.paradas ? bus.paradas.length : 15;
-    const paradaAtualOrdem = bus.paradaAtual ? bus.paradaAtual.ordem : 0;
-
-    // Construir paradas ordenadas por ordem (0 = Garagem, 1-14 = comerciais)
-    const paradasOrdenadas = (bus.paradas || [])
-        .slice()
-        .sort((a, b) => (a.ordem || 0) - (b.ordem || 0));
-
-    // Se não há paradas no banco, gerar 15 paradas virtuais (0-14)
-    const stops = paradasOrdenadas.length > 0
-        ? paradasOrdenadas
-        : Array.from({ length: totalParadas }, (_, i) => ({
-              ordem: i,
-              nome: i === 0 ? 'Garagem' : `Parada ${i}`
-          }));
-
-    const stopsHtml = stops.map((parada, idx) => {
-        const isGaragem = parada.ordem === 0;
-        const isAtual = parada.ordem === paradaAtualOrdem;
-        const classeParada = isGaragem
-            ? 'route-stop route-stop-garagem'
-            : 'route-stop';
-        const classeAtual = isAtual ? 'route-stop-atual' : '';
-        const iconeGaragem = isGaragem ? '🏠' : '🚏';
-
-        return `
-            <div class="${classeParada} ${classeAtual}" title="${parada.nome} (ordem ${parada.ordem})">
-                <div class="route-stop-dot"></div>
-                <div class="route-stop-label">${iconeGaragem}</div>
-                <div class="route-stop-name">${parada.nome}</div>
-            </div>
-        `;
-    }).join('');
-
-    // Linhas de conexão entre paradas (rota circular)
-    const conexoesHtml = stops.map((_, idx) => {
-        const proximo = (idx + 1) % stops.length;
-        const atualEhAtual = stops[idx].ordem === paradaAtualOrdem;
-        const proximoEhAtual = stops[proximo].ordem === paradaAtualOrdem;
-        const classeConexao = atualEhAtual || proximoEhAtual
-            ? 'route-connection route-connection-active'
-            : 'route-connection';
-        return `<div class="${classeConexao}"></div>`;
-    }).join('');
-
-    return `
-        <div class="route-visualization" aria-label="Rota do ônibus ${bus.prefixo}">
-            <div class="route-header">
-                <span class="route-title">Rota Circular</span>
-                <span class="route-stop-count">${stops.length} paradas</span>
-            </div>
-            <div class="route-container">
-                ${conexoesHtml}
-                <div class="route-stops">
-                    ${stopsHtml}
-                </div>
-            </div>
-            <div class="route-legend">
-                <span class="legend-item">
-                    <span class="legend-dot garagem"></span>
-                    Garagem (sem embarque/desembarque)
-                </span>
-                <span class="legend-item">
-                    <span class="legend-dot comercial"></span>
-                    Ponto comercial
-                </span>
-                <span class="legend-item">
-                    <span class="legend-dot atual"></span>
-                    Parada atual
-                </span>
-            </div>
-        </div>
-    `;
-}
-
 /**
  * Format repair time in seconds to human readable format
  */
@@ -483,6 +406,66 @@ function formatRepairTime(seconds) {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}min ${secs}s`;
+}
+
+/**
+ * Valida e sanitiza o número da parada digitada pelo usuário
+ * Retorna o número válido ou null se inválido
+ */
+function validarParada(numeroParada, totalParadas) {
+    const num = Number.parseInt(numeroParada, 10);
+    if (isNaN(num) || !Number.isInteger(num) || num <= 0 || num > totalParadas) {
+        return null;
+    }
+    return num;
+}
+
+/**
+ * Abre a página mobile em uma nova aba para o ônibus selecionado
+ */
+function selecionarOnibusParaMobile(busId) {
+    const bus = state.buses.find(b => b.id === busId);
+    if (!bus) {
+        showToast('error', 'Ônibus não encontrado', 'Não foi possível encontrar o ônibus selecionado.');
+        return;
+    }
+
+    // Abre o modal para seleção de parada
+    const paradaUsuario = parseInt(prompt(
+        `Ônibus ${bus.prefixo} - Linha ${bus.linha}\n\nEm qual parada você está esperando?\n(Digite um número entre 1 e ${bus.paradas ? bus.paradas.length : 15})`,
+        ''
+    ));
+
+    if (paradaUsuario === null) {
+        return; // Usuário cancelou
+    }
+
+    const paradaValidada = validarParada(paradaUsuario, bus.paradas ? bus.paradas.length : 15);
+    if (!paradaValidada) {
+        showToast('error', 'Parada inválida', 'Por favor, digite um número válido de parada (1 a ' + (bus.paradas ? bus.paradas.length : 15) + ').');
+        return;
+    }
+
+    // Abre nova aba com o mobile
+    const url = `/mobile.html?id=${busId}&paradaUsuario=${paradaValidada}`;
+    window.open(url, '_blank');
+}
+
+/**
+ * Atualiza o cartão do ônibus selecionado na frota para destacar
+ */
+function destacarOnibusNoGrid(busId) {
+    // Remove destaque anterior
+    document.querySelectorAll('.bus-card.selecionado-para-mobile').forEach(card => {
+        card.classList.remove('selecionado-para-mobile');
+    });
+
+    // Adiciona destaque ao novo
+    const card = document.querySelector(`.bus-card[data-bus-id="${busId}"]`);
+    if (card) {
+        card.classList.add('selecionado-para-mobile');
+        card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    }
 }
 
 /**
@@ -761,6 +744,37 @@ function renderSugestoesBusca(resultados) {
     });
 
     container.classList.add('visible');
+}
+
+/**
+ * Abre a página mobile em uma nova aba para o ônibus selecionado
+ */
+function selecionarOnibusParaMobile(busId) {
+    const bus = state.buses.find(b => b.id === busId);
+    if (!bus) {
+        showToast('error', 'Ônibus não encontrado', 'Não foi possível encontrar o ônibus selecionado.');
+        return;
+    }
+
+    // Abre o modal para seleção de parada
+    const paradaUsuario = parseInt(prompt(
+        'Ônibus ' + bus.prefixo + ' - Linha ' + bus.linha + '\n\nEm qual parada você está esperando?\n(Digite um número entre 1 e ' + (bus.paradas ? bus.paradas.length : 15) + ')',
+        ''
+    ));
+
+    if (paradaUsuario === null) {
+        return; // Usuário cancelou
+    }
+
+    const paradaValidada = validarParada(paradaUsuario, bus.paradas ? bus.paradas.length : 15);
+    if (!paradaValidada) {
+        showToast('error', 'Parada inválida', 'Por favor, digite um número válido de parada (1 a ' + (bus.paradas ? bus.paradas.length : 15) + ').');
+        return;
+    }
+
+    // Abre nova aba com o mobile
+    const url = '/mobile.html?id=' + busId + '&paradaUsuario=' + paradaValidada;
+    window.open(url, '_blank');
 }
 
 /**
