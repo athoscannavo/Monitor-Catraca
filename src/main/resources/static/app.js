@@ -430,37 +430,6 @@ function validarParada(numeroParada, totalParadas) {
 }
 
 /**
- * Abre a página mobile em uma nova aba para o ônibus selecionado
- */
-function selecionarOnibusParaMobile(busId) {
-    const bus = state.buses.find(b => b.id === busId);
-    if (!bus) {
-        showToast('error', 'Ônibus não encontrado', 'Não foi possível encontrar o ônibus selecionado.');
-        return;
-    }
-
-    // Abre o modal para seleção de parada
-    const paradaUsuario = parseInt(prompt(
-        `Ônibus ${bus.prefixo} - Linha ${bus.linha}\n\nEm qual parada você está esperando?\n(Digite um número entre 1 e ${bus.paradas ? bus.paradas.length : 15})`,
-        ''
-    ));
-
-    if (paradaUsuario === null) {
-        return; // Usuário cancelou
-    }
-
-    const paradaValidada = validarParada(paradaUsuario, bus.paradas ? bus.paradas.length : 15);
-    if (!paradaValidada) {
-        showToast('error', 'Parada inválida', 'Por favor, digite um número válido de parada (1 a ' + (bus.paradas ? bus.paradas.length : 15) + ').');
-        return;
-    }
-
-    // Abre nova aba com o mobile
-    const url = `/mobile.html?id=${busId}&paradaUsuario=${paradaValidada}`;
-    window.open(url, '_blank');
-}
-
-/**
  * Atualiza o cartão do ônibus selecionado na frota para destacar
  */
 function destacarOnibusNoGrid(busId) {
@@ -753,37 +722,6 @@ function renderSugestoesBusca(resultados) {
     });
 
     container.classList.add('visible');
-}
-
-/**
- * Abre a página mobile em uma nova aba para o ônibus selecionado
- */
-function selecionarOnibusParaMobile(busId) {
-    const bus = state.buses.find(b => b.id === busId);
-    if (!bus) {
-        showToast('error', 'Ônibus não encontrado', 'Não foi possível encontrar o ônibus selecionado.');
-        return;
-    }
-
-    // Abre o modal para seleção de parada
-    const paradaUsuario = parseInt(prompt(
-        'Ônibus ' + bus.prefixo + ' - Linha ' + bus.linha + '\n\nEm qual parada você está esperando?\n(Digite um número entre 1 e ' + (bus.paradas ? bus.paradas.length : 15) + ')',
-        ''
-    ));
-
-    if (paradaUsuario === null) {
-        return; // Usuário cancelou
-    }
-
-    const paradaValidada = validarParada(paradaUsuario, bus.paradas ? bus.paradas.length : 15);
-    if (!paradaValidada) {
-        showToast('error', 'Parada inválida', 'Por favor, digite um número válido de parada (1 a ' + (bus.paradas ? bus.paradas.length : 15) + ').');
-        return;
-    }
-
-    // Abre nova aba com o mobile
-    const url = '/mobile.html?id=' + busId + '&paradaUsuario=' + paradaValidada;
-    window.open(url, '_blank');
 }
 
 /**
@@ -1431,7 +1369,7 @@ function setupNavigation() {
         });
     }
 }
-}
+
 
 // ========================================
 // Start Application
