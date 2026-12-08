@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="Monitor Catraca - Monitor de ônibus em tempo real">
     <title>Monitor Catraca - Rota</title>
-    <link rel="stylesheet" href="styles.css?v=10">
+    <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
     <div class="mobile-container">
@@ -61,16 +61,18 @@
         // Estado atual
         let dadosOnibus = null;
 
-        // Função para validar entrada
+        // Função para validar parada (base 0): aceita inteiros de 0 até totalParadas - 1
         function validarParada(numeroParada, totalParadas) {
-            const num = Number.parseInt(numeroParada, 10);
-            if (isNaN(num) || !Number.isInteger(num) || num < 0 || num > totalParadas - 1) {
+            const str = String(numeroParada).trim();
+            if (!/^\d+$/.test(str)) return null;
+            const num = Number.parseInt(str, 10);
+            if (!Number.isInteger(num) || num < 0 || num > totalParadas - 1) {
                 return null;
             }
             return num;
         }
 
-        // Calcular distância até a parada do usuário considerando rota circular
+        // Calcular distância até a parada do usuário considerando rota circular (base 0)
         function calcularDistancia(paradaAtualOrdem, paradaUsuarioOrdem, totalParadas) {
             if (paradaAtualOrdem === null || paradaAtualOrdem === undefined) return null;
             if (paradaUsuarioOrdem === paradaAtualOrdem) return 0;
@@ -114,7 +116,7 @@
             }
         }
 
-        // Atualizar interface com dados do ônibus
+        // Atualizar interface com dados do ônibus (base 0)
         function atualizarInterface(onibus) {
             linhaTexto.textContent = escapeHtml(onibus.linha);
             linhaTitulo.textContent = 'Linha ' + escapeHtml(onibus.linha);
@@ -124,27 +126,28 @@
             // Status
             const statusClass = getStatusClass(onibus.status);
             const statusText = getStatusText(onibus.status);
-            const statusBadge = document.getElementById('bus-status-badge');
-            statusBadge.className = 'mobile-card-status ' + statusClass;
-            statusBadge.textContent = statusText;
+            const statusBadgeEl = document.getElementById('bus-status-badge');
+            statusBadgeEl.className = 'mobile-card-status ' + statusClass;
+            statusBadgeEl.textContent = statusText;
 
-            // Parada atual
+            // Parada atual (base 0)
             const paradaAtual = onibus.paradaAtual ? onibus.paradaAtual.nome : '—';
             const paradaAtualOrdem = onibus.paradaAtual ? onibus.paradaAtual.ordem : null;
             paradaAtualValor.textContent = paradaAtual + (paradaAtualOrdem !== null ? ' (Parada ' + paradaAtualOrdem + ')' : '');
 
             // Lotação
             const percent = calculateOccupancy(onibus.passageirosAtuais, onibus.capacidadeMaxima);
-            const lotacaoValor = document.getElementById('lotacao-valor');
-            lotacaoValor.textContent = onibus.passageirosAtuais + '/' + onibus.capacidadeMaxima;
+            const lotacaoValorEl = document.getElementById('lotacao-valor');
+            lotacaoValorEl.textContent = onibus.passageirosAtuais + '/' + onibus.capacidadeMaxima;
             if (onibus.passageirosAtuais > onibus.capacidadeMaxima) {
-                lotacaoValor.className = 'value distance-critical';
+                lotacaoValorEl.className = 'value distance-critical';
             } else {
-                lotacaoValor.className = 'value distance-large';
+                lotacaoValorEl.className = 'value distance-large';
             }
 
-            // Distância até parada do usuário
-            const distancia = calcularDistancia(paradaAtualOrdem, paradaUsuario, onibus.paradas ? onibus.paradas.length : 15);
+            // Distância até parada do usuário (base 0)
+            const totalParadas = onibus.paradas ? onibus.paradas.length : 15;
+            const distancia = calcularDistancia(paradaAtualOrdem, paradaUsuario, totalParadas);
             distanciaValor.textContent = formatarDistancia(distancia);
             if (distancia === 0) {
                 distanciaValor.className = 'value distance-critical';
@@ -195,7 +198,6 @@
 
         // Inicialização
         if (onibusId && paradaUsuario !== null && !isNaN(paradaUsuario)) {
-            // Validar parada contra o total de paradas após carregar os dados
             buscarOnibus();
         } else {
             document.body.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--color-text-main);"><h2>Parâmetros inválidos</h2><p>Parâmetros inválidos na URL. Use: /mobile.html?id=ID&paradaUsuario=NÚMERO</p></div>';
@@ -204,7 +206,6 @@
         // Atualizar a cada 2 segundos (mesmo intervalo do painel principal)
         setInterval(() => {
             if (dadosOnibus) {
-                // Buscar dados atualizados
                 fetch('/api/onibus', {
                     headers: { 'Accept': 'application/json' },
                     cache: 'no-cache'

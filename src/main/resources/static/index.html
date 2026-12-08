@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=10">
+    <link rel="stylesheet" href="styles.css?v=11">
 </head>
 <body>
     <div class="bg-pattern"></div>
@@ -226,31 +226,8 @@
         <p class="footer-tech">Java 25 • Spring Boot 4.2 • PostgreSQL • HTML5/CSS3/JS</p>
     </footer>
 
-    <!-- Modal de seleção de parada para ônibus móvel -->
-    <div class="modal-overlay" id="modal-parada" role="dialog" aria-modal="true" aria-labelledby="modal-parada-titulo" style="display: none;">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h3 id="modal-parada-titulo">Selecionar Parada</h3>
-                <button class="btn-close-modal" id="btn-cancelar-modal" aria-label="Fechar">✕</button>
-            </div>
-            <div class="modal-body">
-                <p id="modal-parada-info">Ônibus <span id="modal-bus-prefixo"></span> - Linha <span id="modal-bus-linha"></span></p>
-                <div class="modal-input-group">
-                    <label for="modal-parada-input">Em qual parada você está esperando?</label>
-                    <span class="modal-parada-range" id="modal-parada-range"></span>
-                    <input type="number" id="modal-parada-input" min="1" step="1" placeholder="Ex: 1">
-                    <p id="modal-parada-erro" class="error-msg" style="display: none;"></p>
-                </div>
-            </div>
-            <div class="modal-footer">
-                <button class="btn btn-secondary" id="btn-cancelar-modal">Cancelar</button>
-                <button class="btn btn-primary" id="btn-confirmar-modal">Exibir em Mobile</button>
-            </div>
-        </div>
-    </div>
-
     <div class="toast-container" id="toastContainer" role="region" aria-label="Notificações" aria-live="polite"></div>
 
-    <script src="app.js?v=10"></script>
+    <script src="app.js?v=11"></script>
 </body>
 </html>

@@ -39,9 +39,9 @@ const state = {
     isPolling: false,
     lastFetchTime: null,
     toastId: 0,
-    currentView: 'fleet', // 'fleet' | 'reports'
+    currentView: 'fleet', // 'fleet' | 'reports' | 'analytics'
     selectedBusId: null,
-    paradaFormBusId: null, // ID do �nibus com formul�rio de parada inline aberto
+    paradaFormBusId: null, // ID do ônibus com formulário de parada inline aberto
     reportType: 'alfabetico' // 'alfabetico' | 'id'
 };
 
@@ -321,6 +321,7 @@ function renderBusCard(bus) {
     const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : '—';
     const paradaOrdem = bus.paradaAtual ? bus.paradaAtual.ordem : '—';
     const totalParadas = bus.paradas ? bus.paradas.length : 15;
+    const ultimaParada = totalParadas - 1;
 
     // Calcular tempo de reparo se estiver em reparo
     let repairTimeHtml = '';
@@ -377,7 +378,7 @@ function renderBusCard(bus) {
             <div class="card-stops">
                 <div class="stop-info">
                     <span class="stop-label">Parada Atual:</span>
-                    <span class="stop-value">${paradaAtual} (Parada ${paradaOrdem} de ${totalParadas - 1})</span>
+                    <span class="stop-value">${paradaAtual} (Parada ${paradaOrdem} de ${ultimaParada})</span>
                 </div>
             </div>
 
@@ -402,9 +403,6 @@ function renderBusCard(bus) {
 /**
  * Format repair time in seconds to human readable format
  */
-/**
- * Format repair time in seconds to human readable format
- */
 function formatRepairTime(seconds) {
     if (seconds < 60) return `${seconds}s`;
     const mins = Math.floor(seconds / 60);
@@ -413,12 +411,15 @@ function formatRepairTime(seconds) {
 }
 
 /**
- * Valida e sanitiza o número da parada digitada pelo usuário
+ * Valida e sanitiza o número da parada digitado pelo usuário (base 0).
+ * Aceita inteiros de 0 até totalParadas - 1.
  * Retorna o número válido ou null se inválido
  */
 function validarParada(numeroParada, totalParadas) {
-    const num = Number.parseInt(numeroParada, 10);
-    if (isNaN(num) || !Number.isInteger(num) || num < 0 || num > totalParadas - 1) {
+    const str = String(numeroParada).trim();
+    if (!/^\d+$/.test(str)) return null;
+    const num = Number.parseInt(str, 10);
+    if (!Number.isInteger(num) || num < 0 || num > totalParadas - 1) {
         return null;
     }
     return num;
@@ -448,13 +449,15 @@ function renderFleetGrid(buses) {
     const grid = elements.fleetGrid;
     const emptyState = elements.emptyState;
 
+    if (!grid) return;
+
     if (!buses || buses.length === 0) {
         grid.innerHTML = '';
-        emptyState.hidden = false;
+        if (emptyState) emptyState.hidden = false;
         return;
     }
 
-    emptyState.hidden = true;
+    if (emptyState) emptyState.hidden = true;
     grid.innerHTML = buses.map(renderBusCard).join('');
 }
 
@@ -462,6 +465,8 @@ function renderFleetGrid(buses) {
  * Render summary stats cards
  */
 function renderSummaryStats(buses) {
+    if (!elements.totalPassengers || !elements.activeBuses || !elements.overcrowdedCount) return;
+
     const totalPassengers = buses.reduce((sum, bus) => sum + (bus.passageirosAtuais || 0), 0);
     const activeBuses = buses.filter(b => b.status === 'EM_OPERACAO').length;
     const overcrowded = buses.filter(bus => bus.passageirosAtuais > bus.capacidadeMaxima).length;
@@ -475,6 +480,8 @@ function renderSummaryStats(buses) {
  * Update live indicator and sync time
  */
 function updateLiveIndicator() {
+    if (!elements.lastSync || !elements.liveIndicator) return;
+
     const now = new Date();
     state.lastFetchTime = now;
     const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
@@ -482,17 +489,23 @@ function updateLiveIndicator() {
 
     // Ensure live indicator shows active
     elements.liveIndicator.classList.add('active');
-    elements.liveIndicator.querySelector('.live-text').textContent = 'AO VIVO';
-    elements.liveIndicator.querySelector('.live-dot').style.background = 'var(--color-neon-green)';
+    const liveText = elements.liveIndicator.querySelector('.live-text');
+    const liveDot = elements.liveIndicator.querySelector('.live-dot');
+    if (liveText) liveText.textContent = 'AO VIVO';
+    if (liveDot) liveDot.style.background = 'var(--color-neon-green)';
 }
 
 /**
  * Show connection error state
  */
 function showConnectionError() {
+    if (!elements.liveIndicator) return;
+
     elements.liveIndicator.classList.remove('active');
-    elements.liveIndicator.querySelector('.live-text').textContent = 'DESCONECTADO';
-    elements.liveIndicator.querySelector('.live-dot').style.background = '#ff4757';
+    const liveText = elements.liveIndicator.querySelector('.live-text');
+    const liveDot = elements.liveIndicator.querySelector('.live-dot');
+    if (liveText) liveText.textContent = 'DESCONECTADO';
+    if (liveDot) liveDot.style.background = '#ff4757';
 }
 
 // ========================================
@@ -524,7 +537,8 @@ async function renderReportsView() {
                 </div>
             </section>
         `;
-        document.getElementById('backToFleet').addEventListener('click', () => switchView('fleet'));
+        const backBtn = document.getElementById('backToFleet');
+        if (backBtn) backBtn.addEventListener('click', () => switchView('fleet'));
         return;
     }
 
@@ -570,7 +584,8 @@ async function renderReportsView() {
     `;
 
     // Attach event listeners
-    document.getElementById('backToFleet').addEventListener('click', () => switchView('fleet'));
+    const backBtn = document.getElementById('backToFleet');
+    if (backBtn) backBtn.addEventListener('click', () => switchView('fleet'));
     document.querySelectorAll('.tab-btn').forEach(btn => {
         btn.addEventListener('click', (e) => {
             state.reportType = e.currentTarget.dataset.tab;
@@ -720,7 +735,9 @@ function renderSugestoesBusca(resultados) {
 }
 
 /**
- * Abre a caixa de seleção de parada inline dentro do card do ônibus
+ * Abre a caixa de seleção de parada inline dentro do card do ônibus.
+ * Exibe intervalo dinâmico: 0 a ultimaParada (totalParadas - 1).
+ * Apenas um formulário por vez fica aberto.
  */
 function abrirSelecaoParadaInline(busId) {
     const bus = state.buses.find(b => b.id === busId);
@@ -734,17 +751,17 @@ function abrirSelecaoParadaInline(busId) {
     state.paradaFormBusId = busId;
 
     const totalParadas = bus.paradas ? bus.paradas.length : 15;
-    const maxParada = totalParadas - 1;
+    const ultimaParada = totalParadas - 1;
 
     const container = document.getElementById('parada-inline-' + busId);
     if (!container) return;
 
     container.innerHTML = '<div class="parada-form">' +
         '<div class="parada-form-header">' +
-        '<span class="parada-form-title">Parada de espera (0 a ' + maxParada + '):</span>' +
+        '<span class="parada-form-title">Parada de espera (0 a ' + ultimaParada + '):</span>' +
         '<button class="parada-btn-cancel" onclick="fecharSelecaoParadaInline()">✕</button>' +
         '</div>' +
-        '<input type="number" id="parada-input-' + busId + '" min="0" max="' + maxParada + '" step="1" placeholder="0" autocomplete="off" />' +
+        '<input type="number" id="parada-input-' + busId + '" min="0" max="' + ultimaParada + '" step="1" placeholder="0" autocomplete="off" />' +
         '<div class="parada-form-actions">' +
         '<button class="parada-btn-confirm" onclick="confirmarSelecaoParadaInline(' + busId + ')">Abrir em Mobile</button>' +
         '<button class="parada-btn-cancel" onclick="fecharSelecaoParadaInline()">Cancelar</button>' +
@@ -771,7 +788,8 @@ function abrirSelecaoParadaInline(busId) {
 }
 
 /**
- * Confirma a seleção de parada e abre o mobile em nova aba
+ * Confirma a seleção de parada e abre o mobile em nova aba.
+ * Valida estritamente: apenas inteiros de 0 até ultimaParada.
  */
 function confirmarSelecaoParadaInline(busId) {
     const input = document.getElementById('parada-input-' + busId);
@@ -780,13 +798,22 @@ function confirmarSelecaoParadaInline(busId) {
 
     if (!input || !erro || !container) return;
 
-    const valor = parseInt(input.value, 10);
+    const valorStr = input.value.trim();
+    // Validação estrita: apenas dígitos, sem sinal, sem decimais, sem letras
+    if (!/^\d+$/.test(valorStr)) {
+        erro.textContent = 'Digite apenas números inteiros (0 a ' + (bus.paradas ? bus.paradas.length - 1 : 14) + ').';
+        erro.classList.add('visible');
+        input.focus();
+        return;
+    }
+
+    const valor = Number.parseInt(valorStr, 10);
     const bus = state.buses.find(b => b.id === busId);
     const totalParadas = bus && bus.paradas ? bus.paradas.length : 15;
-    const maxParada = totalParadas - 1;
+    const ultimaParada = totalParadas - 1;
 
-    if (isNaN(valor) || valor < 0 || valor > maxParada) {
-        erro.textContent = 'Digite um número válido de parada (0 a ' + maxParada + ').';
+    if (valor < 0 || valor > ultimaParada) {
+        erro.textContent = 'Parada fora do intervalo válido (0 a ' + ultimaParada + ').';
         erro.classList.add('visible');
         input.focus();
         return;
@@ -803,6 +830,7 @@ function confirmarSelecaoParadaInline(busId) {
     try {
         window.open(url, '_blank');
     } catch (e) {
+        // Fallback se popup for bloqueado
         window.location.href = url;
     }
 }
@@ -851,7 +879,7 @@ function selecionarOnibus(busId) {
 function scrollParaOnibus(busId) {
     const card = document.querySelector(`.bus-card[data-bus-id="${busId}"]`);
     if (!card) {
-        console.warn(`[Monitor] Ônibus ${busId} não encontrado no DOM`);
+        console.warn('[Monitor] Ônibus ' + busId + ' não encontrado no DOM');
         return;
     }
 
@@ -865,14 +893,15 @@ function scrollParaOnibus(busId) {
     // Rola suavemente até o card
     card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 
-    // Remove destaque após 4,5 segundos (3s base + 1,5s de extensão)
+    // Remove destaque após 4,5 segundos
     setTimeout(() => {
         card.classList.remove('destacado');
     }, 4500);
 }
 
 /**
- * Switch between fleet, reports, and analytics views
+ * Switch between fleet, reports, and analytics views.
+ * Garante que apenas a aba ativa fique visível.
  */
 function switchView(view) {
     state.currentView = view;
@@ -882,14 +911,14 @@ function switchView(view) {
         btn.classList.toggle('active', btn.dataset.view === view);
     });
 
-    // Hide all views
+    // Hide ALL views first (isolation)
     document.querySelectorAll('.view').forEach(v => {
         v.classList.remove('active');
         v.hidden = true;
     });
 
-    // Show selected view
-    const targetView = document.getElementById(`view${view.charAt(0).toUpperCase() + view.slice(1)}`);
+    // Show selected view only
+    const targetView = document.getElementById('view' + view.charAt(0).toUpperCase() + view.slice(1));
     if (targetView) {
         targetView.classList.add('active');
         targetView.hidden = false;
@@ -981,9 +1010,15 @@ function handleDetalhes(event) {
 }
 
 /**
- * Update a single bus card in DOM without full re-render
+ * Update a single bus card in DOM without full re-render.
+ * Preserva o formulário inline se estiver aberto neste card.
  */
 function renderSingleBusUpdate(bus) {
+    // Não sobrescrever o card se estiver com formulário de parada aberto
+    if (state.paradaFormBusId === bus.id) {
+        return;
+    }
+
     const card = document.querySelector(`.bus-card[data-bus-id="${bus.id}"]`);
     if (!card) return;
 
@@ -994,6 +1029,7 @@ function renderSingleBusUpdate(bus) {
     const statusClass = getStatusClass(bus.status);
     const statusText = getStatusText(bus.status);
     const progressWidth = Math.min(percent, 100);
+    const ultimaParada = (bus.paradas ? bus.paradas.length : 15) - 1;
 
     // Update status badge
     const statusBadge = card.querySelector('.status-badge');
@@ -1008,7 +1044,8 @@ function renderSingleBusUpdate(bus) {
         if (!damageBadge) {
             damageBadge = document.createElement('span');
             damageBadge.className = 'damage-badge';
-            card.querySelector('.card-status-row').appendChild(damageBadge);
+            const statusRow = card.querySelector('.card-status-row');
+            if (statusRow) statusRow.appendChild(damageBadge);
         }
         damageBadge.textContent = `⚠ ${bus.contadorDanosSuperlotacao} dano(s)`;
     } else if (damageBadge) {
@@ -1016,18 +1053,24 @@ function renderSingleBusUpdate(bus) {
     }
 
     // Update occupancy numbers
-    card.querySelector('.occupancy-current').textContent = bus.passageirosAtuais;
-    card.querySelector('.occupancy-max').textContent = bus.capacidadeMaxima;
+    const occupancyCurrent = card.querySelector('.occupancy-current');
+    const occupancyMax = card.querySelector('.occupancy-max');
+    if (occupancyCurrent) occupancyCurrent.textContent = bus.passageirosAtuais;
+    if (occupancyMax) occupancyMax.textContent = bus.capacidadeMaxima;
 
     // Update percentage badge
     const percentEl = card.querySelector('.occupancy-percent');
-    percentEl.textContent = `${percent}%`;
-    percentEl.className = `occupancy-percent ${status}`;
+    if (percentEl) {
+        percentEl.textContent = percent + '%';
+        percentEl.className = `occupancy-percent ${status}`;
+    }
 
     // Update progress bar
     const progressBar = card.querySelector('.progress-bar');
-    progressBar.style.width = `${progressWidth}%`;
-    progressBar.className = `progress-bar ${status}`;
+    if (progressBar) {
+        progressBar.style.width = progressWidth + '%';
+        progressBar.className = `progress-bar ${status}`;
+    }
 
     // Update overcrowded badge
     const existingBadge = card.querySelector('.overcrowded-badge');
@@ -1036,22 +1079,20 @@ function renderSingleBusUpdate(bus) {
         badge.className = 'overcrowded-badge';
         badge.setAttribute('aria-label', 'Superlotado');
         badge.textContent = '⚠ SUPERLOTADO';
-        card.querySelector('.card-occupancy').appendChild(badge);
+        const occupancyDiv = card.querySelector('.card-occupancy');
+        if (occupancyDiv) occupancyDiv.appendChild(badge);
         card.classList.add('overcrowded');
     } else if (!isOvercrowded && existingBadge) {
         existingBadge.remove();
         card.classList.remove('overcrowded');
     }
 
-    // Update stops info
+    // Update stops info (base 0: Parada X de ultimaParada)
     const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : '—';
     const paradaOrdem = bus.paradaAtual ? bus.paradaAtual.ordem : '—';
-    const totalParadas = bus.paradas ? bus.paradas.length : 15;
     const stopValues = card.querySelectorAll('.stop-value');
-    if (stopValues.length >= 3) {
-        stopValues[0].textContent = `${paradaAtual} (${paradaOrdem}/${totalParadas})`;
-        stopValues[1].textContent = bus.totalPassageirosMinuto ? bus.totalPassageirosMinuto.toFixed(1) : '0.0';
-        stopValues[2].textContent = `${bus.minutosEmOperacao || 0} min`;
+    if (stopValues.length >= 1) {
+        stopValues[0].textContent = paradaAtual + ' (Parada ' + paradaOrdem + ' de ' + ultimaParada + ')';
     }
 
     // Update repair time info if in repair
@@ -1064,20 +1105,17 @@ function renderSingleBusUpdate(bus) {
     }
 
     // Update timestamp
-    card.querySelector('.timestamp-value').textContent = formatRelativeTime(bus.ultimaAtualizacao);
-    card.querySelector('.timestamp-value').dateTime = bus.ultimaAtualizacao;
+    const timestampValue = card.querySelector('.timestamp-value');
+    if (timestampValue) {
+        timestampValue.textContent = formatRelativeTime(bus.ultimaAtualizacao);
+        timestampValue.dateTime = bus.ultimaAtualizacao;
+    }
 
     // Update progressbar aria
-    card.querySelector('.progress-track').setAttribute('aria-valuenow', percent);
-
-    // Update button states
-    const isOperando = bus.status === 'EM_OPERACAO';
-    card.querySelectorAll('.btn-embarque, .btn-desembarque').forEach(btn => {
-        btn.disabled = !isOperando;
-    });
-    card.querySelectorAll('.controls-input').forEach(input => {
-        input.disabled = !isOperando;
-    });
+    const progressTrack = card.querySelector('.progress-track');
+    if (progressTrack) {
+        progressTrack.setAttribute('aria-valuenow', percent);
+    }
 
     // Add/remove em-reparo class
     if (bus.status === 'EM_REPARO') {
@@ -1141,7 +1179,9 @@ function updateBusInState(updatedBus) {
 // ========================================
 
 /**
- * Single polling cycle
+ * Single polling cycle.
+ * Se um formulário de parada estiver aberto (paradaFormBusId !== null),
+ * não re-renderiza o grid para não destruir o formulário enquanto o usuário digita.
  */
 async function pollOnce() {
     try {
@@ -1149,8 +1189,9 @@ async function pollOnce() {
         state.buses = buses;
 
         if (state.currentView === 'fleet') {
-            // N�o re-renderiza o grid enquanto um formul�rio de parada estiver aberto,
-            // para n�o destruir o formul�rio enquanto o usu�rio digita
+            // Não re-renderiza o grid enquanto um formulário de parada estiver aberto,
+            // para não destruir o formulário enquanto o usuário digita.
+            // Apenas atualiza as estatísticas resumidas.
             if (state.paradaFormBusId) {
                 renderSummaryStats(buses);
             } else {
@@ -1212,7 +1253,7 @@ function cacheElements() {
     Object.entries(CONFIG.SELECTORS).forEach(([key, selector]) => {
         elements[key] = document.querySelector(selector);
         if (!elements[key]) {
-            console.warn(`[Monitor] Elemento não encontrado: ${selector}`);
+            console.warn('[Monitor] Elemento não encontrado: ' + selector);
         }
     });
 }
@@ -1222,6 +1263,7 @@ function cacheElements() {
  */
 function showSkeletons() {
     const grid = elements.fleetGrid;
+    if (!grid) return;
     grid.innerHTML = Array(4).fill(0).map(() => `
         <article class="bus-card card-skeleton" aria-busy="true">
             <div class="skeleton-row">
@@ -1344,6 +1386,61 @@ function setupNavigation() {
         });
     }
 
+}
+
+/**
+ * Render analytics view
+ */
+function renderAnalyticsView() {
+    const viewAnalytics = document.getElementById('viewAnalytics');
+    if (!viewAnalytics) return;
+
+    const stats = calcularEstatisticasGlobais(state.buses);
+
+    viewAnalytics.innerHTML = `
+        <section class="analytics-section">
+            <div class="stats-grid" id="analyticsStats">
+                <div class="stat-card">
+                    <span class="stat-label">Média de Superlotação</span>
+                    <span class="stat-value">${stats.mediaSuperlotacao.toFixed(1)}%</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Pico de Superlotação</span>
+                    <span class="stat-value">${stats.picoSuperlotacao.toFixed(1)}%</span>
+                </div>
+                <div class="stat-card alert">
+                    <span class="stat-label">Total de Danos</span>
+                    <span class="stat-value">${stats.totalDanos}</span>
+                </div>
+            </div>
+
+            <section class="paradas-criticas">
+                <h3>Paradas Críticas (Mais Danos)</h3>
+                <div class="paradas-chart" id="paradasChart">
+                    <!-- Gráfico de barras das paradas críticas -->
+                </div>
+            </section>
+
+            <section class="trajetos-historico">
+                <h3>Histórico de Trajetos</h3>
+                <table class="ranking-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">Ônibus</th>
+                            <th scope="col">Início</th>
+                            <th scope="col">Fim</th>
+                            <th scope="col">Média Superlotação</th>
+                            <th scope="col">Pico</th>
+                            <th scope="col">Danos</th>
+                        </tr>
+                    </thead>
+                    <tbody id="trajetosBody">
+                        <!-- Linhas do histórico -->
+                    </tbody>
+                </table>
+            </section>
+        </section>
+    `;
 }
 
 
