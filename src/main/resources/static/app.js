@@ -809,10 +809,10 @@ function scrollParaOnibus(busId) {
     // Rola suavemente até o card
     card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 
-    // Remove destaque após 3 segundos
+    // Remove destaque após 4,5 segundos (3s base + 1,5s de extensão)
     setTimeout(() => {
         card.classList.remove('destacado');
-    }, 3000);
+    }, 4500);
 }
 
 /**
