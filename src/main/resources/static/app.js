@@ -41,6 +41,7 @@ const state = {
     toastId: 0,
     currentView: 'fleet', // 'fleet' | 'reports'
     selectedBusId: null,
+    paradaFormBusId: null, // ID do ônibus com formulário de parada inline aberto
     reportType: 'alfabetico' // 'alfabetico' | 'id'
 };
 
@@ -730,6 +731,7 @@ function abrirSelecaoParadaInline(busId) {
 
     // Fecha qualquer caixa inline aberta em outro card
     fecharSelecaoParadaInline();
+    state.paradaFormBusId = busId;
 
     const totalParadas = bus.paradas ? bus.paradas.length : 15;
     const maxParada = totalParadas - 1;
@@ -794,6 +796,7 @@ function confirmarSelecaoParadaInline(busId) {
 
     // Fecha a caixa inline
     container.style.display = 'none';
+    state.paradaFormBusId = null;
 
     // Abre nova aba com o mobile
     const url = '/mobile.html?id=' + busId + '&paradaUsuario=' + valor;
@@ -812,6 +815,7 @@ function fecharSelecaoParadaInline() {
         el.style.display = 'none';
         el.innerHTML = '';
     });
+    state.paradaFormBusId = null;
 }
 
 
@@ -1145,8 +1149,14 @@ async function pollOnce() {
         state.buses = buses;
 
         if (state.currentView === 'fleet') {
-            renderFleetGrid(buses);
-            renderSummaryStats(buses);
+            // Não re-renderiza o grid enquanto um formulário de parada estiver aberto,
+            // para não destruir o formulário enquanto o usuário digita
+            if (state.paradaFormBusId) {
+                renderSummaryStats(buses);
+            } else {
+                renderFleetGrid(buses);
+                renderSummaryStats(buses);
+            }
         }
 
         updateLiveIndicator();
