@@ -179,8 +179,29 @@
             </div>
         </section>
 
-        <!-- View Análise -->
-        <section class="view analytics-view" id="viewAnalytics" aria-labelledby="analytics-title" role="region" hidden>
+        <!-- Modal de seleção de parada para ônibus móvel -->
+        <div class="modal-overlay" id="modal-parada" role="dialog" aria-modal="true" aria-labelledby="modal-parada-titulo" style="display: none;">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-parada-titulo">Selecionar Parada</h3>
+                    <button class="btn-close-modal" aria-label="Fechar">✕</button>
+                </div>
+                <div class="modal-body">
+                    <p id="modal-parada-info">Ônibus <span id="modal-bus-prefixo"></span> - Linha <span id="modal-bus-linha"></span></span></p>
+                    <div class="modal-input-group">
+                        <label for="modal-parada-input">Em qual parada você está esperando?</span>
+                            <span class="modal-parada-range" id="modal-parada-range"></span>
+                        </label>
+                        <input type="number" id="modal-parada-input" min="1" step="1" placeholder="Ex: 1">
+                        <span class="modal-error" id="modal-parada-erro"></span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn-cancel" id="modal-cancelar">Cancelar</button>
+                    <button class="btn btn-confirm" id="modal-confirmar">Confirmar</button>
+                </div>
+            </div>
+        </div>
             <div class="section-header">
                 <h2 id="analytics-title">Análise de Superlotação</h2>
             </div>

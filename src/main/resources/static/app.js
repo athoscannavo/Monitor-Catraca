@@ -24,7 +24,16 @@ const CONFIG = {
         liveIndicator: '#liveIndicator',
         toastContainer: '#toastContainer',
         buscaOnibus: '#busca-onibus',
-        sugestoesBusca: '#sugestoes-busca'
+        sugestoesBusca: '#sugestoes-busca',
+        modalParada: '#modal-parada',
+        modalParadaInput: '#modal-parada-input',
+        modalParadaErro: '#modal-parada-erro',
+        modalParadaRange: '#modal-parada-range',
+        modalParadaInfo: '#modal-parada-info',
+        modalPrefixo: '#modal-bus-prefixo',
+        modalLinha: '#modal-bus-linha',
+        btnCancelarModal: '#modal-cancelar',
+        btnConfirmarModal: '#modal-confirmar'
     }
 };
 
@@ -778,6 +787,97 @@ function selecionarOnibusParaMobile(busId) {
 }
 
 /**
+ * Abre o modal de seleção de parada para um ônibus específico
+ */
+function selecionarOnibusParaMobile(busId) {
+    const bus = state.buses.find(b => b.id === busId);
+    if (!bus) {
+        showToast('error', 'Ônibus não encontrado', 'Não foi possível encontrar o ônibus selecionado.');
+        return;
+    }
+
+    // Preenche informações do ônibus no modal
+    const modalPrefixo = document.getElementById('modal-bus-prefixo');
+    const modalLinha = document.getElementById('modal-bus-linha');
+    const modalParadaRange = document.getElementById('modal-parada-range');
+    const modalParadaInput = document.getElementById('modal-parada-input');
+    const modalParadaErro = document.getElementById('modal-parada-erro');
+
+    const totalParadas = bus.paradas ? bus.paradas.length : 15;
+
+    if (modalPrefixo) modalPrefixo.textContent = bus.prefixo;
+    if (modalLinha) modalLinha.textContent = bus.linha;
+    if (modalParadaRange) modalParadaRange.textContent = '(1 a ' + totalParadas + ')';
+    if (modalParadaInput) {
+        modalParadaInput.value = '';
+        modalParadaInput.max = bus.paradas ? bus.paradas.length : 15;
+        modalParadaInput.min = 1;
+    }
+    if (modalParadaErro) modalParadaErro.classList.remove('visible');
+
+    // Abre o modal
+    const modal = document.getElementById('modal-parada');
+    if (modal) {
+        modal.style.display = 'flex';
+        modalParadaInput.focus();
+    }
+
+    // Guarda o ID do ônibus no modal para uso na confirmação
+    modal.dataset.busId = busId;
+}
+
+/**
+ * Confirma a seleção da parada e abre o modal móvel em uma nova aba
+ */
+function confirmarSelecaoParada() {
+    const input = document.getElementById('modal-parada-input');
+    const erro = document.getElementById('modal-parada-erro');
+    const modal = document.getElementById('modal-parada');
+
+    if (!input || !erro || !modal) return;
+
+    const valor = parseInt(input.value, 10);
+    const totalParadas = parseInt(input.max, 10) || 15;
+
+    if (isNaN(valor) || valor <= 0 || valor > totalParadas) {
+        erro.textContent = 'Por favor, digite um número válido de parada (1 a ' + totalParadas + ').';
+        erro.classList.add('visible');
+        input.focus();
+        return;
+    }
+
+    // Fecha o modal
+    fecharModalSelecaoParada();
+
+    // Abre nova aba com o mobile
+    const url = '/mobile.html?id=' + modal.dataset.busId + '&paradaUsuario=' + valor;
+    window.open(url, '_blank');
+}
+
+/**
+ * Fecha o modal de seleção de parada
+ */
+function fecharModalSelecaoParada() {
+    const modal = document.getElementById('modal-parada');
+    const input = document.getElementById('modal-parada-input');
+    const erro = document.getElementById('modal-parada-erro');
+
+    if (modal) {
+        modal.style.display = 'none';
+    }
+    if (input) {
+        input.value = '';
+    }
+    if (erro) {
+        erro.classList.remove('visible');
+        erro.textContent = '';
+    }
+    if (modal) {
+        delete modal.dataset.busId;
+    }
+}
+
+/**
  * Seleciona um ônibus da busca: fecha dropdown, rola até o card e destaca
  */
 function selecionarOnibus(busId) {
@@ -1295,6 +1395,42 @@ function setupNavigation() {
             }
         });
     }
+
+    // Modal de seleção de parada - fechar ao clicar fora
+    const modalParada = document.getElementById('modal-parada');
+    if (modalParada) {
+        modalParada.addEventListener('click', (e) => {
+            if (e.target === modalParada) {
+                fecharModalSelecaoParada();
+            }
+        });
+    }
+
+    // Botão cancelar modal
+    const btnCancelarModal = document.getElementById('btn-cancelar-modal');
+    if (btnCancelarModal) {
+        btnCancelarModal.addEventListener('click', fecharModalSelecaoParada);
+    }
+
+    // Botão confirmar modal
+    const btnConfirmarModal = document.getElementById('btn-confirmar-modal');
+    if (btnConfirmarModal) {
+        btnConfirmarModal.addEventListener('click', confirmarSelecaoParada);
+    }
+
+    // Input do modal - Enter para confirmar, Esc para cancelar
+    const inputModalParada = document.getElementById('modal-parada-input');
+    if (inputModalParada) {
+        inputModalParada.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                confirmarSelecaoParada();
+            } else if (e.key === 'Escape') {
+                fecharModalSelecaoParada();
+            }
+        });
+    }
+}
 }
 
 // ========================================
