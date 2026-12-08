@@ -3030,3 +3030,123 @@ body {
          5 0 %   {   o p a c i t y :   1 ;   }  
  }  
  
+/* ========================================
+   Inline parada selection form inside bus card
+   ======================================== */
+.parada-inline {
+    margin-top: 12px;
+    padding: 12px;
+    background: var(--color-container-bg);
+    border: 1px solid var(--color-border-glow);
+    border-radius: var(--radius-md);
+    animation: slideDown 0.2s ease;
+}
+
+.parada-form {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-family: var(--font-sans);
+}
+
+.parada-form-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.parada-form-title {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-text-main);
+}
+
+.parada-btn-cancel {
+    background: transparent;
+    border: none;
+    font-size: 1.25rem;
+    cursor: pointer;
+    color: var(--color-text-muted);
+    padding: 0 4px;
+    line-height: 1;
+}
+
+.parada-btn-cancel:hover {
+    color: var(--color-text-main);
+}
+
+.parada-form input[type="number"] {
+    width: 80px;
+    padding: 8px 10px;
+    font-size: 1rem;
+    font-family: var(--font-mono);
+    border: 1px solid var(--color-border-glow);
+    border-radius: var(--radius-md);
+    background: var(--color-bg-deep);
+    color: var(--color-text-main);
+    align-self: flex-start;
+}
+
+.parada-form input[type="number"]:focus {
+    outline: none;
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 0 2px rgba(61, 201, 217, 0.2);
+}
+
+.parada-form-actions {
+    display: flex;
+    gap: 8px;
+    align-self: flex-start;
+}
+
+.parada-btn-confirm {
+    background: var(--color-cyan);
+    color: var(--color-bg-deep);
+    border: none;
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    font-weight: 600;
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.parada-btn-confirm:hover {
+    background: var(--color-neon-green);
+}
+
+.parada-btn-cancel.btn-secondary {
+    background: var(--color-btn-bg);
+    color: var(--color-text-main);
+    border: 1px solid var(--color-border-glow);
+    padding: 8px 16px;
+    border-radius: var(--radius-md);
+    font-size: 0.875rem;
+    cursor: pointer;
+}
+
+.parada-btn-cancel.btn-secondary:hover {
+    background: var(--color-border-glow);
+}
+
+.parada-error {
+    color: var(--color-error);
+    font-size: 0.75rem;
+    margin: 0;
+    display: none;
+}
+
+.parada-error.visible {
+    display: block;
+    animation: shake 0.4s ease;
+}
+
+@keyframes slideDown {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-4px); }
+    75% { transform: translateX(4px); }
+}

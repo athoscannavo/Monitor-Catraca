@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="Monitor Catraca - Monitor de ônibus em tempo real">
     <title>Monitor Catraca - Rota</title>
-    <link rel="stylesheet" href="styles.css?v=8">
+    <link rel="stylesheet" href="styles.css?v=10">
 </head>
 <body>
     <div class="mobile-container">
@@ -64,7 +64,7 @@
         // Função para validar entrada
         function validarParada(numeroParada, totalParadas) {
             const num = Number.parseInt(numeroParada, 10);
-            if (isNaN(num) || !Number.isInteger(num) || num <= 0 || num > totalParadas) {
+            if (isNaN(num) || !Number.isInteger(num) || num < 0 || num > totalParadas - 1) {
                 return null;
             }
             return num;

@@ -25,15 +25,6 @@ const CONFIG = {
         toastContainer: '#toastContainer',
         buscaOnibus: '#busca-onibus',
         sugestoesBusca: '#sugestoes-busca',
-        modalParada: '#modal-parada',
-        modalParadaInput: '#modal-parada-input',
-        modalParadaErro: '#modal-parada-erro',
-        modalParadaRange: '#modal-parada-range',
-        modalParadaInfo: '#modal-parada-info',
-        modalPrefixo: '#modal-bus-prefixo',
-        modalLinha: '#modal-bus-linha',
-        btnCancelarModal: '#modal-cancelar',
-        btnConfirmarModal: '#modal-confirmar'
     }
 };
 
@@ -385,16 +376,19 @@ function renderBusCard(bus) {
             <div class="card-stops">
                 <div class="stop-info">
                     <span class="stop-label">Parada Atual:</span>
-                    <span class="stop-value">${paradaAtual} (${paradaOrdem}/${totalParadas})</span>
+                    <span class="stop-value">${paradaAtual} (Parada ${paradaOrdem} de ${totalParadas - 1})</span>
                 </div>
             </div>
 
             ${repairTimeHtml}
 
-            <!-- Botão para abrir rota no mobile -->
-            <button class="btn btn-mobile" data-bus-id="${bus.id}" onclick="selecionarOnibusParaMobile(${bus.id})">
+            <!-- Botão para abrir seleção de parada inline -->
+            <button class="btn btn-mobile" data-bus-id="${bus.id}" onclick="abrirSelecaoParadaInline(${bus.id})">
                 📱 Exibir em mobile
             </button>
+
+            <!-- Caixa de seleção de parada inline (aparece dentro deste card) -->
+            <div class="parada-inline" id="parada-inline-${bus.id}" style="display: none;"></div>
 
             <div class="card-timestamp">
                 <span class="timestamp-label">Última atualização</span>
@@ -423,7 +417,7 @@ function formatRepairTime(seconds) {
  */
 function validarParada(numeroParada, totalParadas) {
     const num = Number.parseInt(numeroParada, 10);
-    if (isNaN(num) || !Number.isInteger(num) || num <= 0 || num > totalParadas) {
+    if (isNaN(num) || !Number.isInteger(num) || num < 0 || num > totalParadas - 1) {
         return null;
     }
     return num;
@@ -725,95 +719,101 @@ function renderSugestoesBusca(resultados) {
 }
 
 /**
- * Abre o modal de seleção de parada para um ônibus específico
+ * Abre a caixa de seleção de parada inline dentro do card do ônibus
  */
-function selecionarOnibusParaMobile(busId) {
+function abrirSelecaoParadaInline(busId) {
     const bus = state.buses.find(b => b.id === busId);
     if (!bus) {
         showToast('error', 'Ônibus não encontrado', 'Não foi possível encontrar o ônibus selecionado.');
         return;
     }
 
-    // Preenche informações do ônibus no modal
-    const modalPrefixo = document.getElementById('modal-bus-prefixo');
-    const modalLinha = document.getElementById('modal-bus-linha');
-    const modalParadaRange = document.getElementById('modal-parada-range');
-    const modalParadaInput = document.getElementById('modal-parada-input');
-    const modalParadaErro = document.getElementById('modal-parada-erro');
+    // Fecha qualquer caixa inline aberta em outro card
+    fecharSelecaoParadaInline();
 
     const totalParadas = bus.paradas ? bus.paradas.length : 15;
+    const maxParada = totalParadas - 1;
 
-    if (modalPrefixo) modalPrefixo.textContent = bus.prefixo;
-    if (modalLinha) modalLinha.textContent = bus.linha;
-    if (modalParadaRange) modalParadaRange.textContent = '(1 a ' + totalParadas + ')';
-    if (modalParadaInput) {
-        modalParadaInput.value = '';
-        modalParadaInput.max = bus.paradas ? bus.paradas.length : 15;
-        modalParadaInput.min = 1;
+    const container = document.getElementById('parada-inline-' + busId);
+    if (!container) return;
+
+    container.innerHTML = '<div class="parada-form">' +
+        '<div class="parada-form-header">' +
+        '<span class="parada-form-title">Parada de espera (0 a ' + maxParada + '):</span>' +
+        '<button class="parada-btn-cancel" onclick="fecharSelecaoParadaInline()">✕</button>' +
+        '</div>' +
+        '<input type="number" id="parada-input-' + busId + '" min="0" max="' + maxParada + '" step="1" placeholder="0" autocomplete="off" />' +
+        '<div class="parada-form-actions">' +
+        '<button class="parada-btn-confirm" onclick="confirmarSelecaoParadaInline(' + busId + ')">Abrir em Mobile</button>' +
+        '<button class="parada-btn-cancel" onclick="fecharSelecaoParadaInline()">Cancelar</button>' +
+        '</div>' +
+        '<p id="parada-erro-' + busId + '" class="parada-error"></p>' +
+        '</div>';
+    container.style.display = 'block';
+
+    // Foco automático no input
+    const input = document.getElementById('parada-input-' + busId);
+    if (input) {
+        input.focus();
     }
-    if (modalParadaErro) modalParadaErro.classList.remove('visible');
 
-    // Abre o modal
-    const modal = document.getElementById('modal-parada');
-    if (modal) {
-        modal.style.display = 'flex';
-        modalParadaInput.focus();
-    }
-
-    // Guarda o ID do ônibus no modal para uso na confirmação
-    modal.dataset.busId = busId;
+    // Enter para confirmar, Esc para cancelar
+    container.onkeydown = function(e) {
+        if (e.key === 'Enter') {
+            e.preventDefault();
+            confirmarSelecaoParadaInline(busId);
+        } else if (e.key === 'Escape') {
+            fecharSelecaoParadaInline();
+        }
+    };
 }
 
 /**
- * Confirma a seleção da parada e abre o modal móvel em uma nova aba
+ * Confirma a seleção de parada e abre o mobile em nova aba
  */
-function confirmarSelecaoParada() {
-    const input = document.getElementById('modal-parada-input');
-    const erro = document.getElementById('modal-parada-erro');
-    const modal = document.getElementById('modal-parada');
+function confirmarSelecaoParadaInline(busId) {
+    const input = document.getElementById('parada-input-' + busId);
+    const erro = document.getElementById('parada-erro-' + busId);
+    const container = document.getElementById('parada-inline-' + busId);
 
-    if (!input || !erro || !modal) return;
+    if (!input || !erro || !container) return;
 
     const valor = parseInt(input.value, 10);
-    const totalParadas = parseInt(input.max, 10) || 15;
+    const bus = state.buses.find(b => b.id === busId);
+    const totalParadas = bus && bus.paradas ? bus.paradas.length : 15;
+    const maxParada = totalParadas - 1;
 
-    if (isNaN(valor) || valor <= 0 || valor > totalParadas) {
-        erro.textContent = 'Por favor, digite um número válido de parada (1 a ' + totalParadas + ').';
+    if (isNaN(valor) || valor < 0 || valor > maxParada) {
+        erro.textContent = 'Digite um número válido de parada (0 a ' + maxParada + ').';
         erro.classList.add('visible');
         input.focus();
         return;
     }
 
-    // Fecha o modal
-    fecharModalSelecaoParada();
+    erro.classList.remove('visible');
+
+    // Fecha a caixa inline
+    container.style.display = 'none';
 
     // Abre nova aba com o mobile
-    const url = '/mobile.html?id=' + modal.dataset.busId + '&paradaUsuario=' + valor;
-    window.open(url, '_blank');
+    const url = '/mobile.html?id=' + busId + '&paradaUsuario=' + valor;
+    try {
+        window.open(url, '_blank');
+    } catch (e) {
+        window.location.href = url;
+    }
 }
 
 /**
- * Fecha o modal de seleção de parada
+ * Fecha a caixa de seleção de parada inline
  */
-function fecharModalSelecaoParada() {
-    const modal = document.getElementById('modal-parada');
-    const input = document.getElementById('modal-parada-input');
-    const erro = document.getElementById('modal-parada-erro');
-
-    if (modal) {
-        modal.style.display = 'none';
-    }
-    if (input) {
-        input.value = '';
-    }
-    if (erro) {
-        erro.classList.remove('visible');
-        erro.textContent = '';
-    }
-    if (modal) {
-        delete modal.dataset.busId;
-    }
+function fecharSelecaoParadaInline() {
+    document.querySelectorAll('.parada-inline').forEach(el => {
+        el.style.display = 'none';
+        el.innerHTML = '';
+    });
 }
+
 
 /**
  * Seleciona um ônibus da busca: fecha dropdown, rola até o card e destaca
@@ -1334,40 +1334,6 @@ function setupNavigation() {
         });
     }
 
-    // Modal de seleção de parada - fechar ao clicar fora
-    const modalParada = document.getElementById('modal-parada');
-    if (modalParada) {
-        modalParada.addEventListener('click', (e) => {
-            if (e.target === modalParada) {
-                fecharModalSelecaoParada();
-            }
-        });
-    }
-
-    // Botão cancelar modal
-    const btnCancelarModal = document.getElementById('btn-cancelar-modal');
-    if (btnCancelarModal) {
-        btnCancelarModal.addEventListener('click', fecharModalSelecaoParada);
-    }
-
-    // Botão confirmar modal
-    const btnConfirmarModal = document.getElementById('btn-confirmar-modal');
-    if (btnConfirmarModal) {
-        btnConfirmarModal.addEventListener('click', confirmarSelecaoParada);
-    }
-
-    // Input do modal - Enter para confirmar, Esc para cancelar
-    const inputModalParada = document.getElementById('modal-parada-input');
-    if (inputModalParada) {
-        inputModalParada.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                confirmarSelecaoParada();
-            } else if (e.key === 'Escape') {
-                fecharModalSelecaoParada();
-            }
-        });
-    }
 }
 
 
