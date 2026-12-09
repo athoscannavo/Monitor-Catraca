@@ -1,25 +1,53 @@
 /* ========================================
-   Mobile Page – Monitor Catraca (v13)
-   Layout: card horizontal de previsão de chegada
+   Mobile Page – Monitor Catraca (v14)
+   Tema escuro unificado com styles.css
+   Card retangular único com layout horizontal
    ======================================== */
 
 :root {
-    --color-bg: #f1f5f9;
-    --color-surface: #ffffff;
-    --color-text-main: #0f172a;
-    --color-text-muted: #64748b;
-    --color-cyan: #22d3ee;
-    --color-cyan-bg: #e0f2fe;
+    /* Cores do tema escuro (mesmas do styles.css) */
+    --color-text-main: #E2E8F0;
+    --color-cyan: #3DC9D9;
+    --color-gold: #F1C40F;
+    --color-neon-green: #00ffa3;
+    --color-dark-blue: #0E2773;
+    --color-bg-deep: #020817;
+    --color-bg-mid: #07153B;
+    --color-bg-light: #0E2773;
+    --color-overlay-dark: rgba(2, 8, 23, 0.55);
+    --color-container-bg: rgba(7, 21, 59, 0.70);
+    --color-border-glow: rgba(61, 201, 217, 0.3);
+    --color-border-glow-strong: rgba(61, 201, 217, 0.35);
+    --color-btn-bg: rgba(255, 255, 255, 0.08);
+    --color-shadow-card: rgba(0, 0, 0, 0.8);
+    --color-bar-normal: #00ffa3;
+    --color-bar-high: #F1C40F;
+    --color-bar-overcrowded: #3DC9D9;
+    --color-text-muted: #94A3B8;
+    --color-error: #ef4444;
     --color-success: #10b981;
     --color-warning: #f59e0b;
-    --color-error: #ef4444;
-    --color-border: #e2e8f0;
-    --radius-lg: 16px;
-    --radius-md: 12px;
-    --radius-sm: 8px;
-    --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-    --font-sans: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-    --font-mono: ui-monospace, SFMono-Regular, 'SF Mono', Consolas, 'Liberation Mono', monospace;
+
+    /* Tipografia */
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', 'Consolas', monospace;
+
+    /* Espaçamento */
+    --space-xs: 4px;
+    --space-sm: 8px;
+    --space-md: 16px;
+    --space-lg: 24px;
+    --space-xl: 32px;
+
+    /* Border Radius */
+    --radius-sm: 6px;
+    --radius-md: 8px;
+    --radius-lg: 12px;
+    --radius-xl: 16px;
+    --radius-full: 9999px;
+
+    /* Sombras */
+    --shadow-card: 0 20px 40px var(--color-shadow-card);
 }
 
 * {
@@ -34,7 +62,7 @@ html {
 
 body {
     font-family: var(--font-sans);
-    background: var(--color-bg);
+    background: var(--color-bg-deep);
     color: var(--color-text-main);
     height: 100vh;
     display: flex;
@@ -45,132 +73,92 @@ body {
     -webkit-tap-highlight-color: transparent;
 }
 
-/* ===== Cabeçalho ===== */
-.mobile-header {
+/* ===== Container principal ===== */
+.mobile-container {
     width: 100%;
-    max-width: 480px;
-    padding: 1.5rem 1rem 0.75rem;
-    text-align: center;
+    max-width: 520px;
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+}
+
+/* ===== Card retangular único ===== */
+.mobile-card {
+    width: 100%;
+    background: var(--color-container-bg);
+    border: 1px solid var(--color-border-glow);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+/* ===== Faixa superior do card (cabeçalho interno) ===== */
+.mobile-card-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    padding: 1.25rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--color-border-glow);
+}
+
+.linha-info-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 0.75rem;
 }
 
 .linha-titulo {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 0.5rem;
+    flex-direction: column;
+    gap: 0.125rem;
+}
+
+.linha-nome {
     font-size: 1.125rem;
     font-weight: 700;
     color: var(--color-text-main);
     letter-spacing: -0.01em;
 }
 
-.linha-titulo .linha-codigo {
+.linha-codigo {
     font-size: 0.875rem;
     font-weight: 600;
     color: var(--color-cyan);
 }
 
-.linha-info {
-    margin-top: 0.25rem;
+.parada-usuario {
     font-size: 0.875rem;
-    color: var(--color-text-muted);
-}
-
-.linha-info .parada-label {
     font-weight: 600;
     color: var(--color-text-main);
 }
 
-.linha-info .parada-valor {
+.parada-usuario .parada-valor {
     color: var(--color-cyan);
-}
-
-.linha-status {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
-    margin-top: 0.5rem;
-    padding: 0.35rem 0.75rem;
-    border-radius: 9999px;
-    background: rgba(34, 211, 238, 0.1);
-    color: var(--color-cyan);
-    font-size: 0.75rem;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-    border: 1px solid rgba(34, 211, 238, 0.2);
-}
-
-.linha-status .status-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: currentColor;
-    animation: pulse 2s infinite;
-}
-
-@keyframes pulse {
-    0%, 100% { opacity: 1; }
-    50% { opacity: 0.4; }
-}
-
-/* ===== Card Principal ===== */
-.mobile-container {
-    width: 100%;
-    max-width: 480px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem;
-}
-
-.mobile-card {
-    width: 100%;
-    background: var(--color-surface);
-    border-radius: var(--radius-lg);
-    border: 1px solid var(--color-border);
-    box-shadow: var(--shadow);
-    overflow: hidden;
-    display: flex;
-    flex-direction: column;
-}
-
-.mobile-card-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    padding: 1rem 1.25rem;
-    border-bottom: 1px solid var(--color-border);
-    background: rgba(241, 245, 249, 0.4);
-}
-
-.mobile-card-title {
-    font-size: 0.875rem;
-    font-weight: 600;
-    color: var(--color-text-muted);
-    text-transform: uppercase;
-    letter-spacing: 0.05em;
-}
-
-.mobile-card-title .prefixo {
-    font-size: 1rem;
-    font-weight: 700;
-    color: var(--color-text-main);
-    text-transform: none;
-    margin-left: 0.25rem;
 }
 
 .mobile-card-status {
     font-size: 0.75rem;
     font-weight: 700;
-    padding: 0.25rem 0.6rem;
-    border-radius: 9999px;
-    background: rgba(16, 185, 129, 0.1);
-    color: var(--color-success);
-    border: 1px solid rgba(16, 185, 129, 0.2);
+    padding: 0.35rem 0.75rem;
+    border-radius: var(--radius-full);
     text-transform: uppercase;
     letter-spacing: 0.05em;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border: 1px solid transparent;
+}
+
+.mobile-card-status.status-operando {
+    background: rgba(0, 255, 163, 0.1);
+    color: var(--color-neon-green);
+    border-color: rgba(0, 255, 163, 0.2);
 }
 
 .mobile-card-status.status-reparo {
@@ -185,7 +173,20 @@ body {
     border-color: rgba(245, 158, 11, 0.2);
 }
 
-/* ===== Corpo do Card (3 colunas horizontais) ===== */
+.mobile-card-status .status-dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: currentColor;
+    animation: pulse 2s infinite;
+}
+
+@keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+}
+
+/* ===== Corpo do card (3 colunas horizontais) ===== */
 .mobile-card-body {
     display: flex;
     align-items: stretch;
@@ -200,9 +201,9 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-cyan-bg);
+    background: rgba(61, 201, 217, 0.1);
     border-radius: var(--radius-md);
-    border: 1px solid rgba(34, 211, 238, 0.2);
+    border: 1px solid var(--color-border-glow);
     margin-right: 1rem;
 }
 
@@ -246,7 +247,7 @@ body {
 .mobile-col-info .linha-id .prefixo-valor {
     font-size: 0.875rem;
     font-weight: 500;
-    color: var(--color-text-muted);
+    color: var(--color-cyan);
     font-variant-numeric: normal;
 }
 
@@ -259,11 +260,11 @@ body {
 }
 
 .mobile-col-info .distancia.chegando {
-    color: var(--color-success);
+    color: var(--color-neon-green);
 }
 
 .mobile-col-info .distancia.um {
-    color: var(--color-warning);
+    color: var(--color-gold);
 }
 
 /* Coluna 3 – Bloco direito (Parada atual + Lotação) */
@@ -273,14 +274,14 @@ body {
     display: flex;
     flex-direction: column;
     justify-content: space-between;
-    border-left: 1px solid var(--color-border);
+    border-left: 1px solid var(--color-border-glow);
     padding-left: 1rem;
     margin-left: 1rem;
 }
 
 .mobile-col-right .bloco-direito {
-    background: var(--color-bg);
-    border: 1px solid var(--color-border);
+    background: rgba(7, 21, 59, 0.5);
+    border: 1px solid var(--color-border-glow);
     border-radius: var(--radius-md);
     padding: 0.75rem;
 }
@@ -317,13 +318,13 @@ body {
 }
 
 .mobile-col-right .item-valor.lotacao-warn {
-    color: var(--color-warning);
+    color: var(--color-gold);
 }
 
 /* ===== Estados especiais ===== */
 .estado-vazio {
     width: 100%;
-    max-width: 480px;
+    max-width: 520px;
     padding: 3rem 1rem;
     text-align: center;
     color: var(--color-text-muted);
@@ -342,18 +343,18 @@ body {
 }
 
 /* ===== Responsivo ===== */
-@media (max-width: 480px) {
+@media (max-width: 520px) {
     body {
         padding: 0.5rem;
         align-items: stretch;
         justify-content: center;
     }
 
-    .mobile-header {
-        padding: 1rem 0.75rem 0.5rem;
+    .mobile-card-header {
+        padding: 1rem 1rem 0.625rem;
     }
 
-    .linha-titulo {
+    .linha-nome {
         font-size: 1rem;
     }
 

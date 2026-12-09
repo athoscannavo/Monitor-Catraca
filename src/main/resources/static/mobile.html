@@ -5,33 +5,31 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="Monitor Catraca - Monitor de ônibus em tempo real">
     <title>Monitor Catraca - Rota</title>
-    <link rel="stylesheet" href="mobile.css?v=13">
+    <link rel="stylesheet" href="mobile.css?v=14">
 </head>
 <body>
     <div class="mobile-container">
-        <!-- Cabeçalho -->
-        <div class="mobile-header">
-            <div class="linha-titulo">
-                Linha <span id="linha-texto"></span>
-                <span class="linha-codigo" id="bus-prefixo">--</span>
-            </div>
-            <div class="linha-info">
-                <span class="parada-label">Sua parada:</span>
-                <span class="parada-valor" id="parada-usuario-numero">--</span>
-            </div>
-            <div class="linha-status" id="bus-status-wrapper" style="display: none;">
-                <span class="status-dot" aria-hidden="true"></span>
-                <span id="bus-status-text">Em Operação</span>
-            </div>
-        </div>
-
-        <!-- Card Principal (3 colunas horizontais) -->
+        <!-- Card retangular único com tudo dentro -->
         <div class="mobile-card" id="mobile-card" style="display: none;">
+            <!-- Faixa superior do card (cabeçalho interno) -->
             <div class="mobile-card-header">
-                <span class="mobile-card-title">Previsão <span class="prefixo" id="card-prefixo"></span></span>
-                <span class="mobile-card-status status-operando" id="bus-status-badge">Em Operação</span>
+                <div class="linha-info-row">
+                    <div class="linha-titulo">
+                        <span class="linha-nome" id="linha-texto">—</span>
+                        <span class="linha-codigo" id="bus-prefixo">—</span>
+                    </div>
+                    <div class="parada-usuario">
+                        <span class="parada-label">Sua parada:</span>
+                        <span class="parada-valor" id="parada-usuario-numero">--</span>
+                    </div>
+                </div>
+                <div class="linha-status" id="bus-status-wrapper">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span id="bus-status-text">EM OPERAÇÃO</span>
+                </div>
             </div>
 
+            <!-- Corpo principal do card (3 colunas horizontais) -->
             <div class="mobile-card-body">
                 <!-- Coluna 1: Ícone do ônibus -->
                 <div class="mobile-col-icon" aria-hidden="true">
@@ -87,9 +85,8 @@
 
         // Elementos DOM
         const linhaTexto = document.getElementById('linha-texto');
-        const linhaTitulo = document.getElementById('linha-titulo');
-        const paradaUsuarioNumero = document.getElementById('parada-usuario-numero');
         const prefixoSpan = document.getElementById('bus-prefixo');
+        const paradaUsuarioNumero = document.getElementById('parada-usuario-numero');
         const prefixoValorSpan = document.getElementById('bus-prefixo-valor');
         const busIdValorSpan = document.getElementById('bus-id-valor');
         const statusBadge = document.getElementById('bus-status-badge');
@@ -174,7 +171,6 @@
             mobileCard.style.display = 'flex';
 
             linhaTexto.textContent = escapeHtml(onibus.linha);
-            linhaTitulo.textContent = 'Linha ' + escapeHtml(onibus.linha);
             prefixoSpan.textContent = onibus.prefixo;
             prefixoValorSpan.textContent = onibus.prefixo;
             busIdValorSpan.textContent = '#' + onibus.id;
@@ -183,12 +179,16 @@
             // Status
             const statusClass = getStatusClass(onibus.status);
             const statusText = getStatusText(onibus.status);
-            statusBadge.className = 'mobile-card-status ' + statusClass;
-            statusBadge.textContent = statusText;
 
+            // Badge de status dentro do card (linha superior, à direita)
             if (statusWrapper) {
                 statusWrapper.style.display = 'inline-flex';
                 statusTextSpan.textContent = statusText;
+            }
+            // Badge de status no cabeçalho do card (mantido para compatibilidade)
+            if (statusBadge) {
+                statusBadge.className = 'mobile-card-status ' + statusClass;
+                statusBadge.textContent = statusText;
             }
 
             // Parada atual (base 0)
