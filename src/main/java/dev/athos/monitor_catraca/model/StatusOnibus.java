@@ -5,7 +5,8 @@ public enum StatusOnibus {
     EM_OPERACAO("Em Operação"),
     EM_REPARO("Em Reparo"),
     PARADO("Parado"),
-    MANUTENCAO("Manutenção");
+    MANUTENCAO("Manutenção"),
+    DESATIVADO("Desativado");
 
     private final String descricao;
 

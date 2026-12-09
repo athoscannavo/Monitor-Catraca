@@ -120,6 +120,63 @@ public class OnibusController {
         }
     }
 
+    // ===== NOVOS ENDPOINTS DE GERENCIAMENTO DE ÔNIBUS =====
+
+    /**
+     * Cadastra um novo ônibus no sistema.
+     */
+    @PostMapping
+    public ResponseEntity<OnibusResponseDTO> cadastrarOnibus(
+            @RequestParam String prefixo,
+            @RequestParam String linha,
+            @RequestParam(defaultValue = "60") Integer capacidadeMaxima) {
+        try {
+            dev.athos.monitor_catraca.model.Onibus onibus = transporteService.cadastrarOnibus(prefixo, linha, capacidadeMaxima);
+            return ResponseEntity.ok(OnibusResponseDTO.fromEntity(onibus));
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
+
+    /**
+     * Desativa um ônibus (status DESATIVADO, passageiros zerados).
+     */
+    @PatchMapping("/{id}/desativar")
+    public ResponseEntity<OnibusResponseDTO> desativarOnibus(@PathVariable Long id) {
+        try {
+            dev.athos.monitor_catraca.model.Onibus onibus = transporteService.desativarOnibus(id);
+            return ResponseEntity.ok(OnibusResponseDTO.fromEntity(onibus));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
+
+    /**
+     * Reativa um ônibus desativado (volta para AGUARDANDO_INICIO).
+     */
+    @PatchMapping("/{id}/reativar")
+    public ResponseEntity<OnibusResponseDTO> reativarOnibus(@PathVariable Long id) {
+        try {
+            dev.athos.monitor_catraca.model.Onibus onibus = transporteService.reativarOnibus(id);
+            return ResponseEntity.ok(OnibusResponseDTO.fromEntity(onibus));
+        } catch (IllegalStateException e) {
+            return ResponseEntity.badRequest().body(null);
+        }
+    }
+
+    /**
+     * Deleta definitivamente um ônibus e todas as suas entidades filhas.
+     */
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> deletarOnibus(@PathVariable Long id) {
+        try {
+            transporteService.deletarOnibus(id);
+            return ResponseEntity.noContent().build();
+        } catch (EntityNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        }
+    }
+
     // ===== ENDPOINTS DE RELATÓRIOS E RANKINGS =====
 
     @GetMapping("/empresa/{empresaId}/contadores")

@@ -34,6 +34,10 @@ public interface OnibusRepository extends JpaRepository<Onibus, Long> {
 
     long countByEmpresaId(Long empresaId);
 
+    long countByStatus(StatusOnibus status);
+
+    List<Onibus> findByStatusNot(StatusOnibus status);
+
     @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual WHERE o.empresa.id = :empresaId ORDER BY o.contadorDanosSuperlotacao DESC")
     List<Onibus> findByEmpresaOrderByDanosDesc(@Param("empresaId") Long empresaId);
 
@@ -55,6 +59,4 @@ public interface OnibusRepository extends JpaRepository<Onibus, Long> {
     Page<Onibus> findByEmpresaId(Long empresaId, Pageable pageable);
 
     Page<Onibus> findByEmpresaIdAndStatus(Long empresaId, StatusOnibus status, Pageable pageable);
-
-    long countByStatus(StatusOnibus status);
 }

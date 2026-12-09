@@ -8,7 +8,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="styles.css?v=14">
+    <link rel="stylesheet" href="styles.css?v=15">
 </head>
 <body>
     <div class="bg-pattern"></div>
@@ -122,13 +122,13 @@
                     </svg>
                     <span class="nav-btn-text">Relatórios</span>
                 </button>
-                <button class="nav-btn" id="navAnalytics" data-view="analytics" aria-label="Análise" title="Análise de Superlotação">
+                <button class="nav-btn" id="navGerenciar" data-view="gerenciar" aria-label="Gerenciar" title="Gerenciar Ônibus">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <line x1="18" y1="20" x2="18" y2="10"></line>
-                        <line x1="12" y1="20" x2="12" y2="4"></line>
-                        <line x1="6" y1="20" x2="6" y2="14"></line>
+                        <path d="M12 2L2 7l10 5 10-5-10-5z"/>
+                        <path d="M2 17l10 5 10-5"/>
+                        <path d="M2 12l10 5 10-5"/>
                     </svg>
-                    <span class="nav-btn-text">Análise</span>
+                    <span class="nav-btn-text">Gerenciar</span>
                 </button>
             </nav>
         </div>
@@ -183,41 +183,151 @@
             </div>
         </section>
 
-        <!-- View Análise -->
-        <section class="view analytics-view" id="viewAnalytics" aria-labelledby="analytics-title" role="region" hidden>
+        <!-- View Gerenciar -->
+        <section class="view gerenciar-view" id="viewGerenciar" aria-labelledby="gerenciar-title" role="region" hidden>
             <div class="section-header">
-                <h2 id="analytics-title">Análise de Superlotação</h2>
+                <h2 id="gerenciar-title">Gerenciar Ônibus</h2>
             </div>
 
-            <div class="stats-grid" id="analyticsStats">
+            <!-- Topo: Estatísticas preservadas -->
+            <div class="stats-grid" id="gerenciarStats">
                 <!-- Cards de estatísticas globais -->
             </div>
 
-            <section class="paradas-criticas">
-                <h3>Paradas Críticas (Mais Danos)</h3>
-                <div class="paradas-chart" id="paradasChart">
-                    <!-- Gráfico de barras das paradas críticas -->
+            <!-- Seção 1: Cadastro de novo ônibus -->
+            <section class="gerenciar-cadastro">
+                <h3>Cadastrar Novo Ônibus</h3>
+                <form id="formCadastroOnibus" class="cadastro-form">
+                    <div class="form-row">
+                        <label for="cadastro-linha">Linha/Rota:</label>
+                        <select id="cadastro-linha" required>
+                            <option value="">Selecionar linha...</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label for="cadastro-prefixo">Prefixo (ex: 6001 N. 1):</label>
+                        <input type="text" id="cadastro-prefixo" placeholder="6001 N. 1" required maxlength="20"/>
+                    </div>
+                    <div class="form-row">
+                        <label for="cadastro-capacidade">Capacidade Máxima:</label>
+                        <input type="number" id="cadastro-capacidade" value="60" min="1" required/>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="btnCadastrarOnibus">Cadastrar Ônibus</button>
+                        <button type="button" class="btn btn-secondary" id="btnCancelarCadastro">Cancelar</button>
+                    </div>
+                    <div id="msgCadastro" class="msg-cadastro"></div>
+                </form>
+            </section>
+
+            <!-- Seção 2: Ônibus Desativados -->
+            <section class="gerenciar-desativados">
+                <h3>Ônibus Desativados</h3>
+                <div class="table-container">
+                    <table class="ranking-table" role="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Prefixo</th>
+                                <th scope="col">Linha</th>
+                                <th scope="col">Capacidade</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaDesativados">
+                            <!-- Linhas renderizadas via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="msgDesativadosVazio" class="empty-state" style="display: none;">
+                    <div class="empty-icon" aria-hidden="true">🚌</div>
+                    <p>Nenhum ônibus desativado.</p>
                 </div>
             </section>
 
-            <section class="trajetos-historico">
-                <h3>Histórico de Trajetos</h3>
-                <table class="ranking-table">
-                    <thead>
-                        <tr>
-                            <th scope="col">Ônibus</th>
-                            <th scope="col">Início</th>
-                            <th scope="col">Fim</th>
-                            <th scope="col">Média Superlotação</th>
-                            <th scope="col">Pico</th>
-                            <th scope="col">Danos</th>
-                        </tr>
-                    </thead>
-                    <tbody id="trajetosBody">
-                        <!-- Linhas do histórico -->
-                    </tbody>
-                </table>
+            <!-- Seção 3: Gerenciamento da Frota Ativa -->
+            <section class="gerenciar-frota">
+                <h3>Frota Ativa (Gerenciamento)</h3>
+                <div class="busca-gerenciar">
+                    <input type="search" id="busca-gerenciar" placeholder="Buscar por prefixo, linha ou ID..." autocomplete="off"/>
+                    <button type="button" class="btn btn-limpar" id="btnLimparBuscaGerenciar">×</button>
+                </div>
+                <div class="table-container">
+                    <table class="ranking-table" role="table">
+                        <thead>
+                            <tr>
+                                <th scope="col">ID</th>
+                                <th scope="col">Prefixo</th>
+                                <th scope="col">Linha</th>
+                                <th scope="col">Status</th>
+                                <th scope="col">Passageiros</th>
+                                <th scope="col">Capacidade</th>
+                                <th scope="col">Ações</th>
+                            </tr>
+                        </thead>
+                        <tbody id="tabelaFrotaGerenciar">
+                            <!-- Linhas renderizadas via JS -->
+                        </tbody>
+                    </table>
+                </div>
+                <div id="msgFrotaVazia" class="empty-state" style="display: none;">
+                    <div class="empty-icon" aria-hidden="true">🚌</div>
+                    <p>Nenhum ônibus ativo encontrado.</p>
+                </div>
             </section>
+
+            <!-- Modal de confirmação simples (Desativar) -->
+            <div class="modal-overlay" id="modal-confirmar-desativar" style="display: none;" role="dialog" aria-modal="true">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Confirmar Desativação</h3>
+                        <button class="btn-close-modal" id="btnCancelarDesativar">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="msgConfirmarDesativar">Deseja realmente desativar o ônibus <span id="nomeOnibusDesativar"></span> (ID <span id="idOnibusDesativar"></span>)? Ele sairá da operação e da aba Frota.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" id="btnCancelarDesativarBottom">Cancelar</button>
+                        <button class="btn btn-danger" id="btnConfirmarDesativar">Desativar</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Modal de confirmação dupla (Deletar) -->
+            <div class="modal-overlay" id="modal-confirmar-deletar" style="display: none;" role="dialog" aria-modal="true">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Exclusão Definitiva</h3>
+                        <button class="btn-close-modal" id="btnCancelarDeletar1">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="msgConfirmarDeletar1">Tem certeza que deseja excluir permanentemente o ônibus <span id="nomeOnibusDeletar1"></span> (ID <span id="idOnibusDeletar1"></span>)?</p>
+                        <p class="aviso-exclusao">Esta ação não pode ser desfeita. Todos os dados relacionados serão perdidos.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" id="btnCancelarDeletarBottom1">Cancelar</button>
+                        <button class="btn btn-danger" id="btnConfirmarDeletar1">Excluir Definitivamente</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="modal-overlay" id="modal-confirmar-deletar2" style="display: none;" role="dialog" aria-modal="true">
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <h3>Confirmação de Segurança</h3>
+                        <button class="btn-close-modal" id="btnCancelarDeletar2">✕</button>
+                    </div>
+                    <div class="modal-body">
+                        <p id="msgConfirmarDeletar2">Para confirmar, digite o prefixo do ônibus:</p>
+                        <input type="text" id="inputConfirmarPrefixo" placeholder="Digite o prefixo (ex: 6001 N. 1)" maxlength="20"/>
+                        <p id="msgErroPrefixo" class="erro-prefixo" style="display: none;">Prefixo incorreto. Tente novamente.</p>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-secondary" id="btnCancelarDeletarBottom2">Cancelar</button>
+                        <button class="btn btn-danger" id="btnConfirmarDeletar2" disabled>Confirmar Exclusão</button>
+                    </div>
+                </div>
+            </div>
         </section>
     </main>
 

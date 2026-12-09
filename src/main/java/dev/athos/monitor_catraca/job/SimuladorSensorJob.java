@@ -118,6 +118,7 @@ public class SimuladorSensorJob {
         List<Onibus> todos = transporteService.listarTodos();
         List<Onibus> aguardando = todos.stream()
                 .filter(o -> o.getStatus() == StatusOnibus.AGUARDANDO_INICIO)
+                .filter(o -> !o.isDesativado())
                 .collect(Collectors.toCollection(ArrayList::new));
 
         if (aguardando.size() != onibusAguardandoInicio.size()) {

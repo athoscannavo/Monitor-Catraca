@@ -17,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.math.BigDecimal;
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 public class TransporteService {
@@ -307,6 +308,103 @@ public class TransporteService {
     @Transactional
     public Onibus salvar(Onibus onibus) {
         return onibusRepository.save(onibus);
+    }
+
+    // ===== GERENCIAMENTO DE ÔNIBUS (CADASTRAR, DESATIVAR, REATIVAR, DELETAR) =====
+
+    /**
+     * Cadastra um novo ônibus no sistema.
+     * O ônibus entra no estado AGUARDANDO_INICIO, sendo capturado pelo simulador
+     * para entrar em operação automaticamente.
+     */
+    @Transactional
+    public Onibus cadastrarOnibus(String prefixo, String linha, Integer capacidadeMaxima) {
+        if (prefixo == null || prefixo.trim().isEmpty()) {
+            throw new IllegalArgumentException("O prefixo do ônibus é obrigatório.");
+        }
+        if (linha == null || linha.trim().isEmpty()) {
+            throw new IllegalArgumentException("A linha/rota do ônibus é obrigatória.");
+        }
+        if (capacidadeMaxima == null || capacidadeMaxima <= 0) {
+            throw new IllegalArgumentException("A capacidade máxima deve ser maior que zero.");
+        }
+
+        // Validar prefixo único
+        if (onibusRepository.findByPrefixo(prefixo.trim()).isPresent()) {
+            throw new IllegalArgumentException("Já existe um ônibus com o prefixo '" + prefixo.trim() + "'.");
+        }
+
+        Onibus novoOnibus = new Onibus(prefixo.trim(), linha.trim(), capacidadeMaxima, 0);
+        novoOnibus.setStatus(StatusOnibus.AGUARDANDO_INICIO);
+        novoOnibus.setNumeroOrdemLinha(1);
+
+        return onibusRepository.save(novoOnibus);
+    }
+
+    /**
+     * Desativa um ônibus, alterando seu status para DESATIVADO e zerando passageiros.
+     * Um ônibus desativado não é inicializado nem processado pelos simuladores.
+     */
+    @Transactional
+    public Onibus desativarOnibus(Long id) {
+        Onibus onibus = onibusRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Ônibus não encontrado com ID: " + id));
+
+        if (onibus.isDesativado()) {
+            throw new IllegalStateException("O ônibus " + onibus.getPrefixo() + " já está desativado.");
+        }
+
+        onibus.setStatus(StatusOnibus.DESATIVADO);
+        onibus.setPassageirosAtuais(0);
+
+        return onibusRepository.save(onibus);
+    }
+
+    /**
+     * Reativa um ônibus desativado, retornando ao estado AGUARDANDO_INICIO
+     * para que seja capturado pelo simulador de inicialização.
+     */
+    @Transactional
+    public Onibus reativarOnibus(Long id) {
+        Onibus onibus = onibusRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Ônibus não encontrado com ID: " + id));
+
+        if (!onibus.isDesativado()) {
+            throw new IllegalStateException("O ônibus " + onibus.getPrefixo() + " não está desativado.");
+        }
+
+        onibus.setStatus(StatusOnibus.AGUARDANDO_INICIO);
+        onibus.setPassageirosAtuais(0);
+
+        return onibusRepository.save(onibus);
+    }
+
+    /**
+     * Deleta definitivamente um ônibus, removendo em cascata todas as entidades filhas
+     * (paradas, históricos de dano, estatísticas de trajeto, etc.).
+     */
+    @Transactional
+    public void deletarOnibus(Long id) {
+        Onibus onibus = onibusRepository.findById(id)
+                .orElseThrow(() -> new EntityNotFoundException("Ônibus não encontrado com ID: " + id));
+
+        onibusRepository.delete(onibus);
+    }
+
+    /**
+     * Retorna todos os ônibus DESATIVADO.
+     */
+    @Transactional(readOnly = true)
+    public List<Onibus> listarDesativados() {
+        return onibusRepository.findByStatus(StatusOnibus.DESATIVADO);
+    }
+
+    /**
+     * Retorna todos os ônibus NÃO desativados (para exibição na frota ativa).
+     */
+    @Transactional(readOnly = true)
+    public List<Onibus> listarAtivosNaoDesativados() {
+        return onibusRepository.findByStatusNot(StatusOnibus.DESATIVADO);
     }
 
     @Transactional(readOnly = true)

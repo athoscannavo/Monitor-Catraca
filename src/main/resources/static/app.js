@@ -39,10 +39,13 @@ const state = {
     isPolling: false,
     lastFetchTime: null,
     toastId: 0,
-    currentView: 'fleet', // 'fleet' | 'reports' | 'analytics'
+    currentView: 'fleet', // 'fleet' | 'reports' | 'gerenciar'
     selectedBusId: null,
     paradaFormBusId: null, // ID do ônibus com formulário de parada inline aberto
-    reportType: 'alfabetico' // 'alfabetico' | 'id'
+    reportType: 'alfabetico', // 'alfabetico' | 'id'
+    gerenciarBusca: '', // termo de busca na aba Gerenciar
+    onibusParaDesativar: null, // ônibus aguardando confirmação de desativação
+    onibusParaDeletar: null, // ônibus aguardando confirmação de exclusão
 };
 
 // ========================================
@@ -118,7 +121,8 @@ function getStatusClass(status) {
         'EM_REPARO': 'status-reparo',
         'AGUARDANDO_INICIO': 'status-aguardando',
         'PARADO': 'status-parado',
-        'MANUTENCAO': 'status-manutencao'
+        'MANUTENCAO': 'status-manutencao',
+        'DESATIVADO': 'status-desativado'
     };
     return classes[status] || 'status-desconhecido';
 }
@@ -132,7 +136,8 @@ function getStatusText(status) {
         'EM_REPARO': 'Em Reparo',
         'AGUARDANDO_INICIO': 'Aguardando Início',
         'PARADO': 'Parado',
-        'MANUTENCAO': 'Manutenção'
+        'MANUTENCAO': 'Manutenção',
+        'DESATIVADO': 'Desativado'
     };
     return texts[status] || status;
 }
@@ -257,6 +262,83 @@ async function fetchEmpresaCounters(empresaId) {
         console.error('[Monitor] Erro ao buscar contadores:', error);
         return { ativos: 0, total: 0, limiteAtivos: 20, limiteTotal: 100 };
     }
+}
+
+// ========================================
+// API Functions - Gerenciamento de Ônibus
+// ========================================
+
+/**
+ * Cadastra um novo ônibus via POST /api/onibus
+ */
+async function cadastrarOnibus(prefixo, linha, capacidadeMaxima) {
+    const response = await fetch(CONFIG.API_BASE, {
+        method: 'POST',
+        headers: {
+            'Accept': 'application/json',
+            'Content-Type': 'application/x-www-form-urlencoded'
+        },
+        body: `prefixo=${encodeURIComponent(prefixo)}&linha=${encodeURIComponent(linha)}&capacidadeMaxima=${encodeURIComponent(capacidadeMaxima)}`
+    });
+
+    if (!response.ok) {
+        const errorText = await response.text().catch(() => '');
+        throw new Error(errorText || `HTTP ${response.status}`);
+    }
+
+    return response.json();
+}
+
+/**
+ * Desativa um ônibus via PATCH /api/onibus/{id}/desativar
+ */
+async function desativarOnibusApi(busId) {
+    const response = await fetch(`${CONFIG.API_BASE}/${busId}/desativar`, {
+        method: 'PATCH',
+        headers: { 'Accept': 'application/json' }
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
+    return response.json();
+}
+
+/**
+ * Reativa um ônibus desativado via PATCH /api/onibus/{id}/reativar
+ */
+async function reativarOnibusApi(busId) {
+    const response = await fetch(`${CONFIG.API_BASE}/${busId}/reativar`, {
+        method: 'PATCH',
+        headers: { 'Accept': 'application/json' }
+    });
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
+    return response.json();
+}
+
+/**
+ * Deleta um ônibus via DELETE /api/onibus/{id}
+ */
+async function deletarOnibusApi(busId) {
+    const response = await fetch(`${CONFIG.API_BASE}/${busId}`, {
+        method: 'DELETE',
+        headers: { 'Accept': 'application/json' }
+    });
+
+    if (response.status === 404) {
+        throw new Error('Ônibus não encontrado');
+    }
+
+    if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+    }
+
+    return true;
 }
 
 // ========================================
@@ -885,12 +967,14 @@ function switchView(view) {
     }
 
     if (view === 'fleet') {
-        renderFleetGrid(state.buses);
-        renderSummaryStats(state.buses);
+        // Filtrar DESATIVADO da frota exibida
+        const busesParaExibir = state.buses.filter(b => !b.isDesativado());
+        renderFleetGrid(busesParaExibir);
+        renderSummaryStats(busesParaExibir);
     } else if (view === 'reports') {
         renderReportsView();
-    } else if (view === 'analytics') {
-        renderAnalyticsView();
+    } else if (view === 'gerenciar') {
+        renderGerenciarView();
     }
 }
 
@@ -1101,12 +1185,15 @@ async function pollOnce() {
         state.buses = buses;
 
         if (state.currentView === 'fleet') {
+            const busesParaExibir = buses.filter(b => !b.isDesativado());
             if (state.paradaFormBusId) {
-                renderSummaryStats(buses);
+                renderSummaryStats(busesParaExibir);
             } else {
-                renderFleetGrid(buses);
-                renderSummaryStats(buses);
+                renderFleetGrid(busesParaExibir);
+                renderSummaryStats(busesParaExibir);
             }
+        } else if (state.currentView === 'gerenciar') {
+            renderGerenciarView();
         }
 
         updateLiveIndicator();
@@ -1304,6 +1391,436 @@ function renderAnalyticsView() {
         </section>
     `;
 }
+
+// ========================================
+// Gerenciar View Functions
+// ========================================
+
+/**
+ * Render the Gerenciar (Manage) view with stats, cadastro, desativados, and frota management
+ */
+async function renderGerenciarView() {
+    const viewGerenciar = document.getElementById('viewGerenciar');
+    if (!viewGerenciar) return;
+
+    // Filter out DESATIVADO buses for the active fleet management table
+    const busesAtivos = state.buses.filter(b => !b.isDesativado());
+    const busesDesativados = state.buses.filter(b => b.isDesativado());
+
+    // Apply search filter if active
+    let busesFrotaFiltrados = busesAtivos;
+    if (state.gerenciarBusca && state.gerenciarBusca.trim().length > 0) {
+        const t = state.gerenciarBusca.trim().toLowerCase();
+        busesFrotaFiltrados = busesAtivos.filter(b => {
+            const p = (b.prefixo || '').toLowerCase();
+            const l = (b.linha || '').toLowerCase();
+            const idStr = (b.id || '').toString();
+            return p.includes(t) || l.includes(t) || idStr.includes(t);
+        });
+    }
+
+    let busesDesativadosFiltrados = busesDesativados;
+    if (state.gerenciarBusca && state.gerenciarBusca.trim().length > 0) {
+        const t = state.gerenciarBusca.trim().toLowerCase();
+        busesDesativadosFiltrados = busesDesativados.filter(b => {
+            const p = (b.prefixo || '').toLowerCase();
+            const l = (b.linha || '').toLowerCase();
+            const idStr = (b.id || '').toString();
+            return p.includes(t) || l.includes(t) || idStr.includes(t);
+        });
+    }
+
+    // Stats cards
+    const totalAtivos = busesAtivos.length;
+    const totalDesativados = busesDesativados.length;
+    const totalFrota = totalAtivos + totalDesativados;
+    const emOperacao = busesAtivos.filter(b => b.status === 'EM_OPERACAO').length;
+
+    viewGerenciar.innerHTML = `
+        <section class="gerenciar-section">
+            <!-- Topo: Estatísticas preservadas -->
+            <div class="stats-grid" id="gerenciarStats">
+                <div class="stat-card">
+                    <span class="stat-label">Total Frota</span>
+                    <span class="stat-value">${totalFrota}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Em Operação</span>
+                    <span class="stat-value">${emOperacao}</span>
+                </div>
+                <div class="stat-card">
+                    <span class="stat-label">Desativados</span>
+                    <span class="stat-value">${totalDesativados}</span>
+                </div>
+                <div class="stat-card alert">
+                    <span class="stat-label">Ativos (não desativados)</span>
+                    <span class="stat-value">${totalAtivos}</span>
+                </div>
+            </div>
+
+            <!-- Seção 1: Cadastro de novo ônibus -->
+            <section class="gerenciar-cadastro">
+                <h3>Cadastrar Novo Ônibus</h3>
+                <form id="formCadastroOnibus" class="cadastro-form">
+                    <div class="form-row">
+                        <label for="cadastro-linha">Linha/Rota:</label>
+                        <select id="cadastro-linha" required>
+                            <option value="">Selecionar linha...</option>
+                        </select>
+                    </div>
+                    <div class="form-row">
+                        <label for="cadastro-prefixo">Prefixo (ex: 6001 N. 1):</label>
+                        <input type="text" id="cadastro-prefixo" placeholder="Ex: 6001 N. 1" required maxlength="20"/>
+                    </div>
+                    <div class="form-row">
+                        <label for="cadastro-capacidade">Capacidade Máxima:</label>
+                        <input type="number" id="cadastro-capacidade" value="60" min="1" required/>
+                    </div>
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary" id="btnCadastrarOnibus">Cadastrar Ônibus</button>
+                        <button type="button" class="btn btn-secondary" id="btnCancelarCadastro">Cancelar</button>
+                    </div>
+                    <div id="msgCadastro" class="msg-cadastro"></div>
+                </form>
+            </section>
+
+            <!-- Seção 2: Ônibus Desativados -->
+            <section class="gerenciar-desativados">
+                <h3>Ônibus Desativados (${busesDesativadosFiltrados.length})</h3>
+                ${busesDesativadosFiltrados.length === 0
+                    ? `
+                    <div class="empty-state">
+                        <div class="empty-icon" aria-hidden="true">🚌</div>
+                        <p>Nenhum ônibus desativado.</p>
+                    </div>
+                    `
+                    : `
+                    <div class="table-container">
+                        <table class="ranking-table" role="table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Prefixo</th>
+                                    <th scope="col">Linha</th>
+                                    <th scope="col">Capacidade</th>
+                                    <th scope="col">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaDesativados">
+                                ${renderizarLinhasDesativados(busesDesativadosFiltrados)}
+                            </tbody>
+                        </table>
+                    </div>
+                    `
+                }
+            </section>
+
+            <!-- Seção 3: Gerenciamento da Frota Ativa -->
+            <section class="gerenciar-frota">
+                <h3>Frota Ativa (${busesFrotaFiltrados.length})</h3>
+                <div class="busca-gerenciar">
+                    <input type="search" id="busca-gerenciar" placeholder="Buscar por prefixo, linha ou ID..." value="${state.gerenciarBusca || ''}" autocomplete="off"/>
+                    <button type="button" class="btn btn-limpar" id="btnLimparBuscaGerenciar">${state.gerenciarBusca ? '×' : ''}</button>
+                </div>
+                ${busesFrotaFiltrados.length === 0
+                    ? `
+                    <div class="empty-state">
+                        <div class="empty-icon" aria-hidden="true">🚌</div>
+                        <p>Nenhum ônibus ativo encontrado.</p>
+                    </div>
+                    `
+                    : `
+                    <div class="table-container">
+                        <table class="ranking-table" role="table">
+                            <thead>
+                                <tr>
+                                    <th scope="col">ID</th>
+                                    <th scope="col">Prefixo</th>
+                                    <th scope="col">Linha</th>
+                                    <th scope="col">Status</th>
+                                    <th scope="col">Passageiros</th>
+                                    <th scope="col">Capacidade</th>
+                                    <th scope="col">Ações</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tabelaFrotaGerenciar">
+                                ${renderizarLinhasFrota(busesFrotaFiltrados)}
+                            </tbody>
+                        </table>
+                    </div>
+                    `
+                }
+            </section>
+        </section>
+    `;
+
+    // Attach event listeners for cadastro form
+    const formCadastro = document.getElementById('formCadastroOnibus');
+    if (formCadastro) {
+        formCadastro.onsubmit = async (e) => {
+            e.preventDefault();
+            const linhaSelect = document.getElementById('cadastro-linha');
+            const prefixoInput = document.getElementById('cadastro-prefixo');
+            const capacidadeInput = document.getElementById('cadastro-capacidade');
+            const msgDiv = document.getElementById('msgCadastro');
+
+            const linha = linhaSelect ? linhaSelect.value : '';
+            const prefixo = prefixoInput ? prefixoInput.value : '';
+            const capacidade = capacidadeInput ? parseInt(capacidadeInput.value, 10) : 60;
+
+            if (!linha || !prefixo) {
+                msgDiv.textContent = 'Preencha todos os campos obrigatórios.';
+                msgDiv.className = 'msg-cadastro erro';
+                return;
+            }
+
+            try {
+                msgDiv.textContent = '';
+                const onibus = await cadastrarOnibus(prefixo, linha, capacidade);
+                msgDiv.textContent = 'Ônibus cadastrado com sucesso! Ele aparecerá na frota em breve.';
+                msgDiv.className = 'msg-cadastro sucesso';
+                formCadastro.reset();
+                // Refresh data after a short delay
+                setTimeout(() => pollOnce(), 1000);
+            } catch (err) {
+                msgDiv.textContent = 'Erro ao cadastrar: ' + err.message;
+                msgDiv.className = 'msg-cadastro erro';
+            }
+        };
+    }
+
+    // Attach event listeners for desativar buttons
+    document.querySelectorAll('.btn-desativar').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const busId = parseInt(btn.dataset.busId);
+            const busPrefixo = btn.dataset.busPrefixo;
+            abrirModalDesativar(busId, busPrefixo);
+        });
+    });
+
+    // Attach event listeners for deletar buttons (frota)
+    document.querySelectorAll('.btn-deletar-frota').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const busId = parseInt(btn.dataset.busId);
+            const busPrefixo = btn.dataset.busPrefixo;
+            abrirModalDeletarPasso1(busId, busPrefixo);
+        });
+    });
+
+    // Attach event listeners for reativar buttons (desativados)
+    document.querySelectorAll('.btn-reativar').forEach(btn => {
+        btn.addEventListener('click', async (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const busId = parseInt(btn.dataset.busId);
+            try {
+                await reativarOnibusApi(busId);
+                showToast('success', 'Reativado', 'Ônibus reativado com sucesso. Ele entrará na frota em breve.');
+                setTimeout(() => pollOnce(), 1000);
+            } catch (err) {
+                showToast('error', 'Erro', 'Não foi possível reativar o ônibus: ' + err.message);
+            }
+        });
+    });
+
+    // Attach event listeners for deletar buttons (desativados)
+    document.querySelectorAll('.btn-deletar-desativado').forEach(btn => {
+        btn.addEventListener('click', (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const busId = parseInt(btn.dataset.busId);
+            const busPrefixo = btn.dataset.busPrefixo;
+            abrirModalDeletarPasso1(busId, busPrefixo);
+        });
+    });
+
+    // Search input
+    const inputBuscaGerenciar = document.getElementById('busca-gerenciar');
+    if (inputBuscaGerenciar) {
+        inputBuscaGerenciar.oninput = (e) => {
+            state.gerenciarBusca = e.target.value;
+            const btnLimpar = document.getElementById('btnLimparBuscaGerenciar');
+            if (btnLimpar) {
+                btnLimpar.textContent = state.gerenciarBusca ? '×' : '';
+            }
+            renderGerenciarView();
+        };
+    }
+
+    const btnLimpar = document.getElementById('btnLimparBuscaGerenciar');
+    if (btnLimpar) {
+        btnLimpar.onclick = () => {
+            state.gerenciarBusca = '';
+            inputBuscaGerenciar.value = '';
+            btnLimpar.textContent = '';
+            renderGerenciarView();
+        };
+    }
+}
+
+/**
+ * Render rows for desativados table
+ */
+function renderizarLinhasDesativados(buses) {
+    return buses.map(bus => {
+        return `
+            <tr>
+                <td class="rank-id">#${bus.id}</td>
+                <td>${escapeHtml(bus.prefixo)}</td>
+                <td>${escapeHtml(bus.linha)}</td>
+                <td>${bus.capacidadeMaxima}</td>
+                <td>
+                    <button class="btn btn-small btn-reativar" data-bus-id="${bus.id}">Reativar</button>
+                    <button class="btn btn-small btn-deletar-desativado" data-bus-id="${bus.id}" data-bus-prefixo="${escapeHtml(bus.prefixo)}">Deletar</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+/**
+ * Render rows for active fleet management table
+ */
+function renderizarLinhasFrota(buses) {
+    return buses.map(bus => {
+        const percent = calculateOccupancy(bus.passageirosAtuais, bus.capacidadeMaxima);
+        const statusClass = getStatusClass(bus.status);
+        const statusText = getStatusText(bus.status);
+        return `
+            <tr>
+                <td class="rank-id">#${bus.id}</td>
+                <td>${escapeHtml(bus.prefixo)}</td>
+                <td>${escapeHtml(bus.linha)}</td>
+                <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                <td>${bus.passageirosAtuais}</td>
+                <td>${bus.capacidadeMaxima}</td>
+                <td>
+                    <button class="btn btn-small btn-desativar" data-bus-id="${bus.id}" data-bus-prefixo="${escapeHtml(bus.prefixo)}">Desativar</button>
+                    <button class="btn btn-small btn-deletar-frota" data-bus-id="${bus.id}" data-bus-prefixo="${escapeHtml(bus.prefixo)}">Deletar</button>
+                </td>
+            </tr>
+        `;
+    }).join('');
+}
+
+/**
+ * Open simple confirmation modal for desativar
+ */
+function abrirModalDesativar(busId, busPrefixo) {
+    const modal = document.getElementById('modal-confirmar-desativar');
+    const nomeSpan = document.getElementById('nomeOnibusDesativar');
+    const idSpan = document.getElementById('idOnibusDesativar');
+    const btnConfirmar = document.getElementById('btnConfirmarDesativar');
+
+    if (nomeSpan) nomeSpan.textContent = busPrefixo;
+    if (idSpan) idSpan.textContent = busId;
+    if (modal) modal.style.display = 'flex';
+
+    // Store busId in button for confirmation
+    if (btnConfirmar) {
+        btnConfirmar.onclick = async () => {
+            fecharModalDesativar();
+            try {
+                await desativarOnibusApi(busId);
+                showToast('success', 'Desativado', 'Ônibus desativado com sucesso. Ele saiu da operação.');
+                setTimeout(() => pollOnce(), 1000);
+            } catch (err) {
+                showToast('error', 'Erro', 'Não foi possível desativar: ' + err.message);
+            }
+        };
+    }
+}
+
+function fecharModalDesativar() {
+    const modal = document.getElementById('modal-confirmar-desativar');
+    if (modal) modal.style.display = 'none';
+}
+
+/**
+ * Open delete confirmation - Step 1
+ */
+function abrirModalDeletarPasso1(busId, busPrefixo) {
+    const modal = document.getElementById('modal-confirmar-deletar');
+    const nomeSpan = document.getElementById('nomeOnibusDeletar1');
+    const idSpan = document.getElementById('idOnibusDeletar1');
+    const btnConfirmar = document.getElementById('btnConfirmarDeletar1');
+
+    if (nomeSpan) nomeSpan.textContent = busPrefixo;
+    if (idSpan) idSpan.textContent = busId;
+    if (modal) modal.style.display = 'flex';
+
+    if (btnConfirmar) {
+        btnConfirmar.onclick = () => {
+            fecharModalDeletar1();
+            abrirModalDeletarPasso2(busId, busPrefixo);
+        };
+    }
+}
+
+function fecharModalDeletar1() {
+    const modal = document.getElementById('modal-confirmar-deletar');
+    if (modal) modal.style.display = 'none';
+}
+
+/**
+ * Open delete confirmation - Step 2 (security confirmation)
+ */
+function abrirModalDeletarPasso2(busId, busPrefixo) {
+    const modal = document.getElementById('modal-confirmar-deletar2');
+    const nomeSpan = document.getElementById('nomeOnibusDeletar2');
+    const idSpan = document.getElementById('idOnibusDeletar2');
+    const inputPrefixo = document.getElementById('inputConfirmarPrefixo');
+    const btnConfirmar = document.getElementById('btnConfirmarDeletar2');
+    const msgErro = document.getElementById('msgErroPrefixo');
+
+    if (nomeSpan) nomeSpan.textContent = busPrefixo;
+    if (idSpan) idSpan.textContent = busId;
+    if (inputPrefixo) inputPrefixo.value = '';
+    if (msgErro) msgErro.style.display = 'none';
+    if (btnConfirmar) btnConfirmar.disabled = true;
+    if (modal) modal.style.display = 'flex';
+
+    if (inputPrefixo) {
+        inputPrefixo.oninput = () => {
+            const valido = inputPrefixo.value.trim() === busPrefixo;
+            if (btnConfirmar) btnConfirmar.disabled = !valido;
+            if (msgErro) msgErro.style.display = !valido && inputPrefixo.value.length > 0 ? 'block' : 'none';
+        };
+    }
+
+    if (btnConfirmar) {
+        btnConfirmar.onclick = async () => {
+            fecharModalDeletar2();
+            try {
+                await deletarOnibusApi(busId);
+                showToast('success', 'Excluído', 'Ônibus excluído definitivamente.');
+                setTimeout(() => pollOnce(), 1000);
+            } catch (err) {
+                showToast('error', 'Erro', 'Não foi possível excluir: ' + err.message);
+            }
+        };
+    }
+}
+
+function fecharModalDeletar2() {
+    const modal = document.getElementById('modal-confirmar-deletar2');
+    if (modal) modal.style.display = 'none';
+}
+
+// Close modals when clicking outside
+document.addEventListener('click', (e) => {
+    const modalDesativar = document.getElementById('modal-confirmar-desativar');
+    const modalDeletar1 = document.getElementById('modal-confirmar-deletar');
+    const modalDeletar2 = document.getElementById('modal-confirmar-deletar2');
+
+    if (modalDesativar && e.target === modalDesativar) fecharModalDesativar();
+    if (modalDeletar1 && e.target === modalDeletar1) fecharModalDeletar1();
+    if (modalDeletar2 && e.target === modalDeletar2) fecharModalDeletar2();
+});
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

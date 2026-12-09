@@ -109,6 +109,10 @@ public class Onibus {
         return this.status == StatusOnibus.AGUARDANDO_INICIO;
     }
 
+    public boolean isDesativado() {
+        return this.status == StatusOnibus.DESATIVADO;
+    }
+
     public double getOcupacaoPercentual() {
         if (capacidadeMaxima == null || capacidadeMaxima == 0) return 0.0;
         return (passageirosAtuais * 100.0) / capacidadeMaxima;
