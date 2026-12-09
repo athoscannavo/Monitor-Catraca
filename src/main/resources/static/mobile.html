@@ -5,40 +5,77 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <meta name="description" content="Monitor Catraca - Monitor de ônibus em tempo real">
     <title>Monitor Catraca - Rota</title>
-    <link rel="stylesheet" href="styles.css?v=12">
+    <link rel="stylesheet" href="mobile.css?v=13">
 </head>
 <body>
     <div class="mobile-container">
         <!-- Cabeçalho -->
         <div class="mobile-header">
-            <h1 id="linha-titulo">Linha <span id="linha-texto"></span></h1>
+            <div class="linha-titulo">
+                Linha <span id="linha-texto"></span>
+                <span class="linha-codigo" id="bus-prefixo">--</span>
+            </div>
             <div class="linha-info">
-                <span id="parada-usuario-label">Sua parada: <span id="parada-usuario-numero">--</span></span>
+                <span class="parada-label">Sua parada:</span>
+                <span class="parada-valor" id="parada-usuario-numero">--</span>
+            </div>
+            <div class="linha-status" id="bus-status-wrapper" style="display: none;">
+                <span class="status-dot" aria-hidden="true"></span>
+                <span id="bus-status-text">Em Operação</span>
             </div>
         </div>
 
-        <!-- Card principal -->
-        <div class="mobile-card">
+        <!-- Card Principal (3 colunas horizontais) -->
+        <div class="mobile-card" id="mobile-card" style="display: none;">
             <div class="mobile-card-header">
-                <span class="mobile-card-title">Ônibus <span id="bus-prefixo">--</span></span>
+                <span class="mobile-card-title">Previsão <span class="prefixo" id="card-prefixo"></span></span>
                 <span class="mobile-card-status status-operando" id="bus-status-badge">Em Operação</span>
             </div>
 
-            <div class="mobile-card-details">
-                <div class="mobile-card-detail">
-                    <span class="label">Parada atual</span>
-                    <span class="value distance-large" id="parada-atual-valor">--</span>
+            <div class="mobile-card-body">
+                <!-- Coluna 1: Ícone do ônibus -->
+                <div class="mobile-col-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="20" height="10" rx="2"/>
+                        <path d="M2 17v-2a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v2z"/>
+                        <path d="M17 17v-2a1 1 0 0 0-1-1h-2a1 1 0 0 0-1 1v2z"/>
+                        <line x1="7" y1="7" x2="7" y2="14"/>
+                        <line x1="17" y1="7" x2="17" y2="14"/>
+                    </svg>
                 </div>
-                <div class="mobile-card-detail">
-                    <span class="label">Lotação</span>
-                    <span class="value distance-large" id="lotacao-valor">--</span>
-                </div>
-            </div>
 
-            <div class="mobile-card-detail">
-                <span class="label">Distância</span>
-                <span class="value distance-large" id="distancia-valor">--</span>
+                <!-- Coluna 2: Previsão e identificação -->
+                <div class="mobile-col-info">
+                    <div class="label-previsao">Previsão</div>
+                    <div class="linha-id">
+                        <span class="id-valor" id="bus-id-valor">--</span>
+                        <span class="prefixo-valor" id="bus-prefixo-valor">--</span>
+                    </div>
+                    <div class="distancia" id="distancia-valor">--</div>
+                </div>
+
+                <!-- Coluna 3: Parada atual + Lotação -->
+                <div class="mobile-col-right">
+                    <div class="bloco-direito">
+                        <div class="linha-dados">
+                            <div class="item-dados">
+                                <span class="item-label">Parada atual</span>
+                                <span class="item-valor" id="parada-atual-valor">--</span>
+                            </div>
+                            <div class="item-dados">
+                                <span class="item-label">Lotação</span>
+                                <span class="item-valor" id="lotacao-valor">--</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
             </div>
+        </div>
+
+        <!-- Estado vazio / erro -->
+        <div class="estado-vazio" id="estado-vazio" style="display: none;">
+            <h2>Parâmetros inválidos</h2>
+            <p>Use: /mobile.html?id=ID&paradaUsuario=NÚMERO</p>
         </div>
     </div>
 
@@ -49,14 +86,20 @@
         const paradaUsuario = parseInt(params.get('paradaUsuario'));
 
         // Elementos DOM
-        const linhaTitulo = document.getElementById('linha-titulo');
         const linhaTexto = document.getElementById('linha-texto');
+        const linhaTitulo = document.getElementById('linha-titulo');
         const paradaUsuarioNumero = document.getElementById('parada-usuario-numero');
         const prefixoSpan = document.getElementById('bus-prefixo');
+        const prefixoValorSpan = document.getElementById('bus-prefixo-valor');
+        const busIdValorSpan = document.getElementById('bus-id-valor');
         const statusBadge = document.getElementById('bus-status-badge');
+        const statusWrapper = document.getElementById('bus-status-wrapper');
+        const statusTextSpan = document.getElementById('bus-status-text');
         const paradaAtualValor = document.getElementById('parada-atual-valor');
         const lotacaoValor = document.getElementById('lotacao-valor');
         const distanciaValor = document.getElementById('distancia-valor');
+        const mobileCard = document.getElementById('mobile-card');
+        const estadoVazio = document.getElementById('estado-vazio');
 
         // Estado atual
         let dadosOnibus = null;
@@ -109,52 +152,71 @@
                 const data = await response.json();
                 const onibus = data.find(b => b.id === onibusId);
                 if (!onibus) {
-                    document.body.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--color-text-main);"><h2>Ônibus não encontrado</h2><p>O ônibus com ID <strong>' + onibusId + '</strong> não foi encontrado.</p></div>';
+                    estadoVazio.querySelector('h2').textContent = 'Ônibus não encontrado';
+                    estadoVazio.querySelector('p').textContent = 'O ônibus com ID <strong>' + onibusId + '</strong> não foi encontrado.';
+                    estadoVazio.style.display = 'block';
                     return;
                 }
                 dadosOnibus = onibus;
                 atualizarInterface(onibus);
             } catch (error) {
                 console.error('[Monitor] Erro ao buscar ônibus:', error);
-                document.body.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--color-text-main);"><h2>Erro de conexão</h2><p>Não foi possível carregar os dados do ônibus.</p></div>';
+                estadoVazio.querySelector('h2').textContent = 'Erro de conexão';
+                estadoVazio.querySelector('p').textContent = 'Não foi possível carregar os dados do ônibus.';
+                estadoVazio.style.display = 'block';
             }
         }
 
         // Atualizar interface com dados do ônibus (base 0)
         function atualizarInterface(onibus) {
+            // Mostrar card e esconder estado vazio
+            estadoVazio.style.display = 'none';
+            mobileCard.style.display = 'flex';
+
             linhaTexto.textContent = escapeHtml(onibus.linha);
             linhaTitulo.textContent = 'Linha ' + escapeHtml(onibus.linha);
             prefixoSpan.textContent = onibus.prefixo;
+            prefixoValorSpan.textContent = onibus.prefixo;
+            busIdValorSpan.textContent = '#' + onibus.id;
             paradaUsuarioNumero.textContent = paradaUsuario;
 
+            // Status
             const statusClass = getStatusClass(onibus.status);
             const statusText = getStatusText(onibus.status);
-            const statusBadgeEl = document.getElementById('bus-status-badge');
-            statusBadgeEl.className = 'mobile-card-status ' + statusClass;
-            statusBadgeEl.textContent = statusText;
+            statusBadge.className = 'mobile-card-status ' + statusClass;
+            statusBadge.textContent = statusText;
 
+            if (statusWrapper) {
+                statusWrapper.style.display = 'inline-flex';
+                statusTextSpan.textContent = statusText;
+            }
+
+            // Parada atual (base 0)
             const paradaAtual = onibus.paradaAtual ? onibus.paradaAtual.nome : '—';
             const paradaAtualOrdem = onibus.paradaAtual ? onibus.paradaAtual.ordem : null;
-            paradaAtualValor.textContent = paradaAtual + (paradaAtualOrdem !== null ? ' (Parada ' + paradaAtualOrdem + ')' : '');
+            paradaAtualValor.textContent = paradaAtual + (paradaAtualOrdem !== null ? ' (Índice ' + paradaAtualOrdem + ')' : '');
 
+            // Lotação
             const percent = calculateOccupancy(onibus.passageirosAtuais, onibus.capacidadeMaxima);
             const lotacaoValorEl = document.getElementById('lotacao-valor');
             lotacaoValorEl.textContent = onibus.passageirosAtuais + '/' + onibus.capacidadeMaxima;
             if (onibus.passageirosAtuais > onibus.capacidadeMaxima) {
-                lotacaoValorEl.className = 'value distance-critical';
+                lotacaoValorEl.className = 'item-valor lotacao-critical';
+            } else if (percent >= 80) {
+                lotacaoValorEl.className = 'item-valor lotacao-warn';
             } else {
-                lotacaoValorEl.className = 'value distance-large';
+                lotacaoValorEl.className = 'item-valor';
             }
 
+            // Distância até parada do usuário (base 0)
             const totalParadas = calcularTotalParadas(onibus);
             const distancia = calcularDistancia(paradaAtualOrdem, paradaUsuario, totalParadas);
             distanciaValor.textContent = formatarDistancia(distancia);
+            distanciaValor.className = 'distancia';
             if (distancia === 0) {
-                distanciaValor.className = 'value distance-critical';
+                distanciaValor.classList.add('chegando');
             } else if (distancia === 1) {
-                distanciaValor.className = 'value distance-large';
-            } else {
-                distanciaValor.className = 'value distance-large';
+                distanciaValor.classList.add('um');
             }
         }
 
@@ -199,10 +261,10 @@
         if (onibusId && paradaUsuario !== null && !isNaN(paradaUsuario)) {
             buscarOnibus();
         } else {
-            document.body.innerHTML = '<div style="text-align:center; padding: 2rem; color: var(--color-text-main);"><h2>Parâmetros inválidos</h2><p>Parâmetros inválidos na URL. Use: /mobile.html?id=ID&paradaUsuario=NÚMERO</p></div>';
+            estadoVazio.style.display = 'block';
         }
 
-        // Atualizar a cada 2 segundos
+        // Atualizar a cada 2 segundos (mesmo intervalo do painel principal)
         setInterval(() => {
             if (dadosOnibus) {
                 fetch('/api/onibus', {
