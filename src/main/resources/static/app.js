@@ -968,7 +968,7 @@ function switchView(view) {
 
     if (view === 'fleet') {
         // Filtrar DESATIVADO da frota exibida
-        const busesParaExibir = state.buses.filter(b => !b.isDesativado());
+        const busesParaExibir = state.buses.filter(b => b.status !== 'DESATIVADO');
         renderFleetGrid(busesParaExibir);
         renderSummaryStats(busesParaExibir);
     } else if (view === 'reports') {
@@ -1185,7 +1185,7 @@ async function pollOnce() {
         state.buses = buses;
 
         if (state.currentView === 'fleet') {
-            const busesParaExibir = buses.filter(b => !b.isDesativado());
+            const busesParaExibir = buses.filter(b => b.status !== 'DESATIVADO');
             if (state.paradaFormBusId) {
                 renderSummaryStats(busesParaExibir);
             } else {
@@ -1404,8 +1404,8 @@ async function renderGerenciarView() {
     if (!viewGerenciar) return;
 
     // Filter out DESATIVADO buses for the active fleet management table
-    const busesAtivos = state.buses.filter(b => !b.isDesativado());
-    const busesDesativados = state.buses.filter(b => b.isDesativado());
+    const busesAtivos = state.buses.filter(b => b.status !== 'DESATIVADO');
+    const busesDesativados = state.buses.filter(b => b.status === 'DESATIVADO');
 
     // Apply search filter if active
     let busesFrotaFiltrados = busesAtivos;
