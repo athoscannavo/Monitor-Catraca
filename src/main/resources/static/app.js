@@ -1494,9 +1494,12 @@ async function renderGerenciarView() {
                 <form id="formCadastroOnibus" class="cadastro-form">
                     <div class="form-row">
                         <label for="cadastro-linha">Linha/Rota:</label>
-                        <select id="cadastro-linha" required>
-                            <option value="">Selecionar linha...</option>
-                        </select>
+                        <div class="linha-busca-container">
+                            <input type="text" id="cadastro-linha" placeholder="Pesquisar linha por código ou nome..." required maxlength="200" autocomplete="off"/>
+                            <input type="hidden" id="cadastro-linha-id" value=""/>
+                            <div id="cadastro-linha-sugestoes" class="sugestoes-linha" role="listbox"></div>
+                        </div>
+                        <p class="linha-info" id="linha-info-total"></p>
                     </div>
                     <div class="form-row">
                         <label for="cadastro-prefixo">Prefixo (ex: 6001 N. 1):</label>
