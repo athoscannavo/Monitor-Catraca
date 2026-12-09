@@ -17,7 +17,7 @@ public interface OnibusRepository extends JpaRepository<Onibus, Long> {
 
     List<Onibus> findAllByOrderByPrefixoAsc();
 
-    @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual ORDER BY o.prefixo ASC")
+    @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual LEFT JOIN FETCH o.linhaObj ORDER BY o.prefixo ASC")
     List<Onibus> findAllWithParadaAtualByOrderByPrefixoAsc();
 
     Optional<Onibus> findByPrefixo(String prefixo);
@@ -37,6 +37,9 @@ public interface OnibusRepository extends JpaRepository<Onibus, Long> {
     long countByStatus(StatusOnibus status);
 
     List<Onibus> findByStatusNot(StatusOnibus status);
+
+    @Query("SELECT COUNT(o) FROM Onibus o WHERE o.linha = :linha")
+    long countByLinha(@Param("linha") String linha);
 
     @Query("SELECT o FROM Onibus o LEFT JOIN FETCH o.paradaAtual WHERE o.empresa.id = :empresaId ORDER BY o.contadorDanosSuperlotacao DESC")
     List<Onibus> findByEmpresaOrderByDanosDesc(@Param("empresaId") Long empresaId);

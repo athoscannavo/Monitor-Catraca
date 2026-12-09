@@ -36,6 +36,11 @@ public class Onibus {
     @JsonIgnore
     private Empresa empresa;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "linha_id")
+    @JsonIgnore
+    private Linha linhaObj;
+
     @Column(name = "status", nullable = false, length = 30)
     @Enumerated(EnumType.STRING)
     private StatusOnibus status = StatusOnibus.AGUARDANDO_INICIO;
@@ -291,6 +296,14 @@ public class Onibus {
 
     public void setNumeroOrdemLinha(Integer numeroOrdemLinha) {
         this.numeroOrdemLinha = numeroOrdemLinha;
+    }
+
+    public Linha getLinhaObj() {
+        return linhaObj;
+    }
+
+    public void setLinhaObj(Linha linhaObj) {
+        this.linhaObj = linhaObj;
     }
 
     public boolean isPrimeiroOnibusDaLinha() {

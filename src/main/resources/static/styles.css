@@ -3574,3 +3574,111 @@ body {
         padding: 0.5rem 0.625rem;
     }
 }
+/* ========================================
+   Busca de Linha - Cadastro de Ônibus
+   ======================================== */
+
+.linha-busca-container {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-xs);
+    width: 100%;
+}
+
+.linha-busca-container input[type="text"] {
+    width: 100%;
+    padding: 0.625rem 0.75rem;
+    background: rgba(2, 8, 23, 0.6);
+    border: 1px solid var(--color-border-glow);
+    border-radius: var(--radius-md);
+    color: var(--color-text-main);
+    font-family: var(--font-sans);
+    font-size: 0.875rem;
+}
+
+.linha-busca-container input[type="text"]:focus {
+    outline: none;
+    border-color: var(--color-cyan);
+    box-shadow: 0 0 0 3px rgba(61, 201, 217, 0.2);
+}
+
+.sugestoes-linha {
+    position: absolute;
+    top: calc(100% + 6px);
+    left: 0;
+    right: 0;
+    background: var(--color-container-bg);
+    border: 1px solid var(--color-border-glow);
+    border-radius: var(--radius-md);
+    box-shadow: var(--shadow-card);
+    z-index: var(--z-toast);
+    max-height: 250px;
+    overflow-y: auto;
+    display: none;
+}
+
+.sugestao-linha {
+    display: flex;
+    flex-direction: column;
+    padding: 0.625rem 0.75rem;
+    cursor: pointer;
+    color: var(--color-text-main);
+    font-size: 0.8125rem;
+    transition: background var(--transition-fast);
+    border-bottom: 1px solid rgba(61, 201, 217, 0.1);
+}
+
+.sugestao-linha:last-child {
+    border-bottom: none;
+}
+
+.sugestao-linha:hover {
+    background: var(--color-btn-bg);
+    color: var(--color-cyan);
+}
+
+.sugestao-linha-info {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: var(--space-xs);
+}
+
+.sugestao-linha-info strong {
+    color: var(--color-cyan);
+    font-size: 0.875rem;
+}
+
+.sugestao-linha-total {
+    font-size: 0.6875rem;
+    color: rgba(226, 232, 240, 0.6);
+    font-family: var(--font-mono);
+}
+
+.linha-info {
+    font-size: 0.6875rem;
+    color: rgba(226, 232, 240, 0.6);
+    margin-top: 0.25rem;
+    font-family: var(--font-mono);
+}
+
+.msg-cadastro {
+    margin-top: 0.75rem;
+    padding: 0.625rem;
+    border-radius: var(--radius-md);
+    font-size: 0.8125rem;
+    font-weight: 600;
+}
+
+.msg-cadastro.sucesso {
+    background: rgba(0, 255, 163, 0.1);
+    color: var(--color-neon-green);
+    border: 1px solid rgba(0, 255, 163, 0.2);
+}
+
+.msg-cadastro.erro {
+    background: rgba(241, 196, 15, 0.1);
+    color: var(--color-gold);
+    border: 1px solid rgba(241, 196, 15, 0.2);
+}

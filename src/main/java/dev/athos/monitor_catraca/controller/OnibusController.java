@@ -1,7 +1,10 @@
 package dev.athos.monitor_catraca.controller;
 
+import dev.athos.monitor_catraca.dto.LinhaResponseDTO;
 import dev.athos.monitor_catraca.dto.OnibusResponseDTO;
+import dev.athos.monitor_catraca.model.Linha;
 import dev.athos.monitor_catraca.model.StatusOnibus;
+import dev.athos.monitor_catraca.repository.LinhaRepository;
 import dev.athos.monitor_catraca.service.TransporteService;
 import jakarta.persistence.EntityNotFoundException;
 import org.springframework.http.ResponseEntity;
@@ -16,9 +19,12 @@ import java.util.stream.Collectors;
 public class OnibusController {
 
     private final TransporteService transporteService;
+    private final LinhaRepository linhaRepository;
 
-    public OnibusController(TransporteService transporteService) {
+    public OnibusController(TransporteService transporteService,
+                            LinhaRepository linhaRepository) {
         this.transporteService = transporteService;
+        this.linhaRepository = linhaRepository;
     }
 
     // ===== ENDPOINTS PRINCIPAIS =====
@@ -129,13 +135,26 @@ public class OnibusController {
     public ResponseEntity<OnibusResponseDTO> cadastrarOnibus(
             @RequestParam String prefixo,
             @RequestParam String linha,
-            @RequestParam(defaultValue = "60") Integer capacidadeMaxima) {
+            @RequestParam(defaultValue = "60") Integer capacidadeMaxima,
+            @RequestParam(required = false) Long linhaId) {
         try {
-            dev.athos.monitor_catraca.model.Onibus onibus = transporteService.cadastrarOnibus(prefixo, linha, capacidadeMaxima);
+            dev.athos.monitor_catraca.model.Onibus onibus = transporteService.cadastrarOnibus(prefixo, linha, capacidadeMaxima, linhaId);
             return ResponseEntity.ok(OnibusResponseDTO.fromEntity(onibus));
         } catch (IllegalArgumentException e) {
             return ResponseEntity.badRequest().body(null);
         }
+    }
+
+    /**
+     * Retorna todas as linhas cadastradas ordenadas alfabeticamente.
+     */
+    @GetMapping("/linhas")
+    public ResponseEntity<List<LinhaResponseDTO>> listarLinhas() {
+        List<Linha> linhas = linhaRepository.findAllOrderByNomeAsc();
+        List<LinhaResponseDTO> dtos = linhas.stream()
+                .map(LinhaResponseDTO::fromEntity)
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(dtos);
     }
 
     /**

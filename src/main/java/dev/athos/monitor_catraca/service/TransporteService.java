@@ -1,10 +1,12 @@
 package dev.athos.monitor_catraca.service;
 
 import dev.athos.monitor_catraca.model.HistoricoDanoSuperlotacao;
+import dev.athos.monitor_catraca.model.Linha;
 import dev.athos.monitor_catraca.model.Onibus;
 import dev.athos.monitor_catraca.model.Parada;
 import dev.athos.monitor_catraca.model.StatusOnibus;
 import dev.athos.monitor_catraca.repository.HistoricoDanoSuperlotacaoRepository;
+import dev.athos.monitor_catraca.repository.LinhaRepository;
 import dev.athos.monitor_catraca.repository.OnibusRepository;
 import dev.athos.monitor_catraca.repository.ParadaRepository;
 import jakarta.persistence.EntityNotFoundException;
@@ -27,13 +29,16 @@ public class TransporteService {
     private final OnibusRepository onibusRepository;
     private final ParadaRepository paradaRepository;
     private final HistoricoDanoSuperlotacaoRepository historicoDanoRepository;
+    private final LinhaRepository linhaRepository;
 
     public TransporteService(OnibusRepository onibusRepository,
                              ParadaRepository paradaRepository,
-                             HistoricoDanoSuperlotacaoRepository historicoDanoRepository) {
+                             HistoricoDanoSuperlotacaoRepository historicoDanoRepository,
+                             LinhaRepository linhaRepository) {
         this.onibusRepository = onibusRepository;
         this.paradaRepository = paradaRepository;
         this.historicoDanoRepository = historicoDanoRepository;
+        this.linhaRepository = linhaRepository;
     }
 
     @Transactional(readOnly = true)
@@ -316,9 +321,10 @@ public class TransporteService {
      * Cadastra um novo ônibus no sistema.
      * O ônibus entra no estado AGUARDANDO_INICIO, sendo capturado pelo simulador
      * para entrar em operação automaticamente.
+     * O sufixo N. X é calculado automaticamente: X = quantidade de ônibus na linha + 1.
      */
     @Transactional
-    public Onibus cadastrarOnibus(String prefixo, String linha, Integer capacidadeMaxima) {
+    public Onibus cadastrarOnibus(String prefixo, String linha, Integer capacidadeMaxima, Long linhaId) {
         if (prefixo == null || prefixo.trim().isEmpty()) {
             throw new IllegalArgumentException("O prefixo do ônibus é obrigatório.");
         }
@@ -334,11 +340,50 @@ public class TransporteService {
             throw new IllegalArgumentException("Já existe um ônibus com o prefixo '" + prefixo.trim() + "'.");
         }
 
-        Onibus novoOnibus = new Onibus(prefixo.trim(), linha.trim(), capacidadeMaxima, 0);
+        // Buscar a linha objeto se linhaId foi fornecido
+        Linha linhaObj = null;
+        if (linhaId != null) {
+            linhaObj = linhaRepository.findById(linhaId)
+                    .orElseThrow(() -> new IllegalArgumentException("Linha não encontrada com ID: " + linhaId));
+            // Usar o nome da linha do banco
+            linha = linhaObj.getNome();
+        }
+
+        // Calcular N. X: quantidade de ônibus já cadastrados nesta linha + 1
+        long totalNaLinha = onibusRepository.countByLinha(linha.trim());
+        int numeroSequencial = (int) (totalNaLinha + 1);
+
+        // Gerar prefixo completo no padrão: <CODIGO_BASE> N. <X>
+        // O código base é extraído do campo linha (parte antes de " /" ou tudo se não houver "/")
+        String codigoBase = linha.trim();
+        if (linha.contains(" / ")) {
+            codigoBase = linha.substring(0, linha.indexOf(" / ")).trim();
+        } else if (linha.contains("/")) {
+            codigoBase = linha.substring(0, linha.indexOf("/")).trim();
+        }
+        String prefixoCompleto = codigoBase + " N. " + numeroSequencial;
+
+        // Validar se o prefixo gerado já existe (segurança extra)
+        if (onibusRepository.findByPrefixo(prefixoCompleto).isPresent()) {
+            throw new IllegalArgumentException("Já existe um ônibus com o prefixo gerado '" + prefixoCompleto + "'.");
+        }
+
+        Onibus novoOnibus = new Onibus(prefixoCompleto, linha.trim(), capacidadeMaxima, 0);
         novoOnibus.setStatus(StatusOnibus.AGUARDANDO_INICIO);
-        novoOnibus.setNumeroOrdemLinha(1);
+        novoOnibus.setNumeroOrdemLinha(numeroSequencial);
+        if (linhaObj != null) {
+            novoOnibus.setLinhaObj(linhaObj);
+        }
 
         return onibusRepository.save(novoOnibus);
+    }
+
+    /**
+     * Conta a quantidade de ônibus vinculados a uma linha (usado para cálculo de N. X).
+     */
+    @Transactional(readOnly = true)
+    public long contarOnibusPorLinha(String linha) {
+        return onibusRepository.countByLinha(linha);
     }
 
     /**

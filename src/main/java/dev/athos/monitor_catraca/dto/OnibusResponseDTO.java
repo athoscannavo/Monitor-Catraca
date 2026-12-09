@@ -24,6 +24,8 @@ public class OnibusResponseDTO {
     private Integer tempoEmReparoSegundos;
     private LocalDateTime reparoInicioEm;
     private Integer numeroOrdemLinha;
+    private String linhaCodigo;
+    private String linhaNome;
 
     public OnibusResponseDTO() {
     }
@@ -34,7 +36,8 @@ public class OnibusResponseDTO {
                              List<ParadaDTO> paradas,
                              BigDecimal totalPassageirosMinuto, Integer minutosEmOperacao,
                              LocalDateTime ultimaAtualizacao, Integer tempoEmReparoSegundos,
-                             LocalDateTime reparoInicioEm, Integer numeroOrdemLinha) {
+                             LocalDateTime reparoInicioEm, Integer numeroOrdemLinha,
+                             String linhaCodigo, String linhaNome) {
         this.id = id;
         this.prefixo = prefixo;
         this.linha = linha;
@@ -50,6 +53,8 @@ public class OnibusResponseDTO {
         this.tempoEmReparoSegundos = tempoEmReparoSegundos;
         this.reparoInicioEm = reparoInicioEm;
         this.numeroOrdemLinha = numeroOrdemLinha;
+        this.linhaCodigo = linhaCodigo;
+        this.linhaNome = linhaNome;
     }
 
     public static OnibusResponseDTO fromEntity(dev.athos.monitor_catraca.model.Onibus onibus) {
@@ -97,7 +102,9 @@ public class OnibusResponseDTO {
                 onibus.getUltimaAtualizacao(),
                 onibus.getTempoEmReparoSegundos(),
                 onibus.getReparoInicioEm(),
-                onibus.getNumeroOrdemLinha()
+                onibus.getNumeroOrdemLinha(),
+                onibus.getLinhaObj() != null ? onibus.getLinhaObj().getCodigo() : null,
+                onibus.getLinhaObj() != null ? onibus.getLinhaObj().getNome() : null
         );
     }
 
@@ -117,6 +124,10 @@ public class OnibusResponseDTO {
     public Integer getTempoEmReparoSegundos() { return tempoEmReparoSegundos; }
     public LocalDateTime getReparoInicioEm() { return reparoInicioEm; }
     public Integer getNumeroOrdemLinha() { return numeroOrdemLinha; }
+
+    public String getLinhaCodigo() { return linhaCodigo; }
+
+    public String getLinhaNome() { return linhaNome; }
 
     public static class ParadaDTO {
         private Long id;

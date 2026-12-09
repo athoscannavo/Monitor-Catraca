@@ -11,6 +11,7 @@
 const CONFIG = {
     API_BASE: '/api/onibus',
     EMPRESA_API_BASE: '/api/empresas',
+    LINHAS_API_BASE: '/api/linhas',
     POLL_INTERVAL: 2000, // 2 seconds (sync com backend tick)
     MAX_QUANTITY: 15,
     TOAST_DURATION: 4000,
@@ -46,6 +47,8 @@ const state = {
     gerenciarBusca: '', // termo de busca na aba Gerenciar
     onibusParaDesativar: null, // ônibus aguardando confirmação de desativação
     onibusParaDeletar: null, // ônibus aguardando confirmação de exclusão
+    linhas: [], // linhas cadastradas (para busca no cadastro)
+    linhaSelecionada: null, // linha selecionada no cadastro (objeto Linha)
 };
 
 // ========================================
@@ -199,6 +202,27 @@ async function fetchEmpresas() {
         return Array.isArray(data) ? data : [];
     } catch (error) {
         console.error('[Monitor] Erro ao buscar empresas:', error);
+        return [];
+    }
+}
+
+/**
+ * Fetch todas as linhas via GET /api/linhas
+ */
+async function fetchLinhas() {
+    try {
+        const response = await fetch(CONFIG.LINHAS_API_BASE, {
+            headers: { 'Accept': 'application/json' },
+            cache: 'no-cache'
+        });
+        if (!response.ok) {
+            throw new Error(`HTTP ${response.status}: ${response.statusText}`);
+        }
+        const data = await response.json();
+        state.linhas = Array.isArray(data) ? data : [];
+        return state.linhas;
+    } catch (error) {
+        console.error('[Monitor] Erro ao buscar linhas:', error);
         return [];
     }
 }
@@ -1279,6 +1303,12 @@ async function init() {
         console.warn('[Monitor] Não foi possível buscar empresas:', error);
     }
 
+    try {
+        await fetchLinhas();
+    } catch (error) {
+        console.warn('[Monitor] Não foi possível buscar linhas:', error);
+    }
+
     startPolling();
 
     document.addEventListener('visibilitychange', handleVisibilityChange);
@@ -1556,30 +1586,75 @@ async function renderGerenciarView() {
 
     // Attach event listeners for cadastro form
     const formCadastro = document.getElementById('formCadastroOnibus');
+    const inputLinhaCadastro = document.getElementById('cadastro-linha');
+    const inputLinhaId = document.getElementById('cadastro-linha-id');
+    const inputPrefixoCadastro = document.getElementById('cadastro-prefixo');
+    const inputCapacidadeCadastro = document.getElementById('cadastro-capacidade');
+    const msgDiv = document.getElementById('msgCadastro');
+    const sugestoesContainer = document.getElementById('cadastro-linha-sugestoes');
+    const linhaInfoTotal = document.getElementById('linha-info-total');
+
     if (formCadastro) {
+        // Busca interativa de linha no cadastro
+        let debounceLinhas = null;
+        inputLinhaCadastro.addEventListener('input', async (e) => {
+            const termo = e.target.value.trim();
+            clearTimeout(debounceLinhas);
+            debounceLinhas = setTimeout(async () => {
+                if (!termo) {
+                    sugestoesContainer.innerHTML = '';
+                    sugestoesContainer.style.display = 'none';
+                    inputLinhaId.value = '';
+                    inputPrefixoCadastro.value = '';
+                    linhaInfoTotal.textContent = '';
+                    state.linhaSelecionada = null;
+                    return;
+                }
+                try {
+                    // Filtrar linhas locais já carregadas
+                    const filtradas = state.linhas.filter(l =>
+                        (l.codigo || '').toLowerCase().includes(termo.toLowerCase()) ||
+                        (l.nome || '').toLowerCase().includes(termo.toLowerCase())
+                    );
+                    renderizarSugestoesLinhas(filtradas, termo);
+                } catch (err) {
+                    console.error('[Monitor] Erro ao filtrar linhas:', err);
+                }
+            }, 200);
+        });
+
+        // Clicar fora fecha sugestões
+        document.addEventListener('click', (e) => {
+            if (sugestoesContainer && !sugestoesContainer.contains(e.target) && e.target !== inputLinhaCadastro) {
+                sugestoesContainer.innerHTML = '';
+                sugestoesContainer.style.display = 'none';
+            }
+        });
+
         formCadastro.onsubmit = async (e) => {
             e.preventDefault();
-            const linhaSelect = document.getElementById('cadastro-linha');
-            const prefixoInput = document.getElementById('cadastro-prefixo');
-            const capacidadeInput = document.getElementById('cadastro-capacidade');
-            const msgDiv = document.getElementById('msgCadastro');
+            const linhaId = inputLinhaId ? inputLinhaId.value : '';
+            const linhaNome = inputLinhaCadastro ? inputLinhaCadastro.value : '';
+            const capacidade = inputCapacidadeCadastro ? parseInt(inputCapacidadeCadastro.value, 10) : 60;
 
-            const linha = linhaSelect ? linhaSelect.value : '';
-            const prefixo = prefixoInput ? prefixoInput.value : '';
-            const capacidade = capacidadeInput ? parseInt(capacidadeInput.value, 10) : 60;
-
-            if (!linha || !prefixo) {
-                msgDiv.textContent = 'Preencha todos os campos obrigatórios.';
+            if (!linhaId || !linhaNome) {
+                msgDiv.textContent = 'Selecione uma linha válida da lista.';
                 msgDiv.className = 'msg-cadastro erro';
                 return;
             }
 
             try {
                 msgDiv.textContent = '';
-                const onibus = await cadastrarOnibus(prefixo, linha, capacidade);
+                const onibus = await cadastrarOnibus(prefixoInputCadastro ? inputPrefixoCadastro.value : '', linhaNome, capacidade, linhaId ? parseInt(linhaId, 10) : null);
                 msgDiv.textContent = 'Ônibus cadastrado com sucesso! Ele aparecerá na frota em breve.';
                 msgDiv.className = 'msg-cadastro sucesso';
                 formCadastro.reset();
+                inputLinhaId.value = '';
+                inputPrefixoCadastro.value = '';
+                sugestoesContainer.innerHTML = '';
+                sugestoesContainer.style.display = 'none';
+                linhaInfoTotal.textContent = '';
+                state.linhaSelecionada = null;
                 // Refresh data after a short delay
                 setTimeout(() => pollOnce(), 1000);
             } catch (err) {
@@ -1626,6 +1701,64 @@ async function renderGerenciarView() {
             }
         });
     });
+
+    /**
+     * Render sugestões de linha para o campo de busca do cadastro
+     */
+    function renderizarSugestoesLinhas(linhas, termo) {
+        const container = document.getElementById('cadastro-linha-sugestoes');
+        if (!container) return;
+
+        if (!linhas || linhas.length === 0) {
+            container.innerHTML = '<div class="sugestao-vazia">Nenhuma linha encontrada</div>';
+            container.style.display = 'block';
+            return;
+        }
+
+        container.innerHTML = linhas.map(linha => `
+            <div class="sugestao-linha" data-linha-id="${linha.id}" data-linha-nome="${escapeHtml(linha.nome)}" data-linha-codigo="${escapeHtml(linha.codigo)}" data-linha-total="${linha.totalOnibus || 0}">
+                <div class="sugestao-linha-info">
+                    <strong>${escapeHtml(linha.codigo)}</strong> - ${escapeHtml(linha.nome)}
+                </div>
+                <div class="sugestao-linha-total">${linha.totalOnibus || 0} ônibus cadastrado(s)</div>
+            </div>
+        `).join('');
+
+        container.style.display = 'block';
+
+        container.querySelectorAll('.sugestao-linha').forEach(item => {
+            item.addEventListener('click', () => {
+                const linhaId = item.dataset.linhaId;
+                const linhaNome = item.dataset.linhaNome;
+                const linhaCodigo = item.dataset.linhaCodigo;
+                const totalOnibus = parseInt(item.dataset.linhaTotal || '0', 10);
+
+                const inputLinha = document.getElementById('cadastro-linha');
+                const inputLinhaId = document.getElementById('cadastro-linha-id');
+                const inputPrefixo = document.getElementById('cadastro-prefixo');
+                const linhaInfo = document.getElementById('linha-info-total');
+
+                if (inputLinha) inputLinha.value = linhaNome;
+                if (inputLinhaId) inputLinhaId.value = linhaId;
+                if (linhaInfo) linhaInfo.textContent = `Próximo número: N. ${totalOnibus + 1}`;
+
+                // Calcular prefixo automático: <CODIGO_BASE> N. <X>
+                let codigoBase = linhaCodigo || linhaNome;
+                if (linhaNome && linhaNome.includes(' / ')) {
+                    codigoBase = linhaNome.substring(0, linhaNome.indexOf(' / ')).trim();
+                } else if (linhaNome && linhaNome.includes('/')) {
+                    codigoBase = linhaNome.substring(0, linhaNome.indexOf('/')).trim();
+                }
+                const prefixoCalculado = codigoBase + ' N. ' + (totalOnibus + 1);
+                if (inputPrefixo) inputPrefixo.value = prefixoCalculado;
+
+                state.linhaSelecionada = { id: linhaId, nome: linhaNome, codigo: linhaCodigo, totalOnibus };
+
+                container.innerHTML = '';
+                container.style.display = 'none';
+            });
+        });
+    }
 
     // Attach event listeners for deletar buttons (desativados)
     document.querySelectorAll('.btn-deletar-desativado').forEach(btn => {
