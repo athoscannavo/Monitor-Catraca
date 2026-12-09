@@ -265,7 +265,6 @@ async function fetchEmpresaCounters(empresaId) {
 
 /**
  * Calcula estatísticas globais a partir dos dados de ônibus já carregados
- * (substitui endpoint inexistente /api/onibus/empresa/{id}/estatisticas)
  */
 function calcularEstatisticasGlobais(buses) {
     if (!buses || buses.length === 0) {
@@ -286,8 +285,6 @@ function calcularEstatisticasGlobais(buses) {
 
 /**
  * Retorna paradas com dano a partir dos dados locais.
- * Endpoint /estatisticas/paradas-dano não existe no back-end;
- * retorna array vazio até que seja implementado.
  */
 function obterParadasDano() {
     return [];
@@ -295,8 +292,6 @@ function obterParadasDano() {
 
 /**
  * Retorna histórico de trajetos a partir dos dados locais.
- * Endpoint /trajetos não existe no back-end;
- * retorna array vazio até que seja implementado.
  */
 function obterHistoricoTrajetos() {
     return [];
@@ -305,6 +300,17 @@ function obterHistoricoTrajetos() {
 // ========================================
 // Render Functions
 // ========================================
+
+/**
+ * Calculate safe total de paradas (fallback positivo quando paradas[] vem vazio da API)
+ * A API retorna paradas[] como array vazio (lazy loading), então usamos:
+ * Math.max(paradas.length, paradaAtual.ordem + 1, 15) para garantir nunca ser 0 ou negativo
+ */
+function calcularTotalParadas(bus) {
+    const paradaCount = bus.paradas ? bus.paradas.length : 0;
+    const paradaAtualOrdem = bus.paradaAtual ? bus.paradaAtual.ordem : 0;
+    return Math.max(paradaCount, paradaAtualOrdem + 1, 15);
+}
 
 /**
  * Render a single bus card
@@ -320,7 +326,7 @@ function renderBusCard(bus) {
 
     const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : '—';
     const paradaOrdem = bus.paradaAtual ? bus.paradaAtual.ordem : '—';
-    const totalParadas = bus.paradas ? bus.paradas.length : 15;
+    const totalParadas = calcularTotalParadas(bus);
     const ultimaParada = totalParadas - 1;
 
     // Calcular tempo de reparo se estiver em reparo
@@ -385,7 +391,7 @@ function renderBusCard(bus) {
             ${repairTimeHtml}
 
             <!-- Botão para abrir seleção de parada inline -->
-            <button class="btn btn-mobile" data-bus-id="${bus.id}" onclick="abrirSelecaoParadaInline(${bus.id})">
+            <button class="btn btn-mobile" data-bus-id="${bus.id}" onclick="event.stopPropagation(); abrirSelecaoParadaInline(${bus.id})">
                 📱 Exibir em mobile
             </button>
 
@@ -412,16 +418,15 @@ function formatRepairTime(seconds) {
 
 /**
  * Valida e sanitiza o número da parada digitado pelo usuário (base 0).
- * Aceita inteiros de 0 até totalParadas - 1.
+ * Aceita qualquer número inteiro >= 0. Não há teto máximo rígido para
+ * não travar o usuário quando a API não retorna o total de paradas.
  * Retorna o número válido ou null se inválido
  */
-function validarParada(numeroParada, totalParadas) {
+function validarParada(numeroParada) {
     const str = String(numeroParada).trim();
     if (!/^\d+$/.test(str)) return null;
     const num = Number.parseInt(str, 10);
-    if (!Number.isInteger(num) || num < 0 || num > totalParadas - 1) {
-        return null;
-    }
+    if (!Number.isInteger(num) || num < 0) return null;
     return num;
 }
 
@@ -429,12 +434,9 @@ function validarParada(numeroParada, totalParadas) {
  * Atualiza o cartão do ônibus selecionado na frota para destacar
  */
 function destacarOnibusNoGrid(busId) {
-    // Remove destaque anterior
     document.querySelectorAll('.bus-card.selecionado-para-mobile').forEach(card => {
         card.classList.remove('selecionado-para-mobile');
     });
-
-    // Adiciona destaque ao novo
     const card = document.querySelector(`.bus-card[data-bus-id="${busId}"]`);
     if (card) {
         card.classList.add('selecionado-para-mobile');
@@ -487,7 +489,6 @@ function updateLiveIndicator() {
     const timeStr = now.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     elements.lastSync.textContent = `Última sincronização: ${timeStr}`;
 
-    // Ensure live indicator shows active
     elements.liveIndicator.classList.add('active');
     const liveText = elements.liveIndicator.querySelector('.live-text');
     const liveDot = elements.liveIndicator.querySelector('.live-dot');
@@ -542,10 +543,7 @@ async function renderReportsView() {
         return;
     }
 
-    // Fetch current ranking based on report type
     const rankingData = await fetchRanking(empresaId, state.reportType);
-
-    // Reorganize: N.2 must come right after its corresponding N.1
     const sortedData = sortBusesByLineAndOrder(rankingData);
 
     viewReports.innerHTML = `
@@ -583,7 +581,6 @@ async function renderReportsView() {
         </section>
     `;
 
-    // Attach event listeners
     const backBtn = document.getElementById('backToFleet');
     if (backBtn) backBtn.addEventListener('click', () => switchView('fleet'));
     document.querySelectorAll('.tab-btn').forEach(btn => {
@@ -596,7 +593,6 @@ async function renderReportsView() {
 
 /**
  * Sort buses so that bus N.2 comes right after its corresponding N.1.
- * Groups by line number prefix and orders by ordem da linha (1 before 2).
  */
 function sortBusesByLineAndOrder(buses) {
     if (!buses || buses.length === 0) return buses;
@@ -623,18 +619,11 @@ function sortBusesByLineAndOrder(buses) {
     return result;
 }
 
-/**
- * Get alphabetical sort key: consider only what comes after the prefix (N.1 or N.2).
- * Extracts the line name ignoring the bus number and N.1/N.2 suffix.
- */
 function getAlphaSortKey(bus) {
     const linha = bus.linha || '';
     return linha.trim().toLowerCase();
 }
 
-/**
- * Get ranking column header based on type
- */
 function getRankingColumnHeader(type) {
     const headers = {
         'alfabetico': 'Ordem',
@@ -665,7 +654,6 @@ function renderRankingRows(data) {
         const status = getOccupancyStatus(percent);
         const statusClass = getStatusClass(bus.status);
         const statusText = getStatusText(bus.status);
-
         const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : '—';
 
         return `
@@ -682,9 +670,6 @@ function renderRankingRows(data) {
     }).join('');
 }
 
-/**
- * Filtra ônibus por prefixo ou linha (busca rápida)
- */
 function buscarOnibus(termo) {
     if (!termo || termo.trim().length === 0) return [];
     const t = termo.trim().toLowerCase();
@@ -695,9 +680,6 @@ function buscarOnibus(termo) {
     });
 }
 
-/**
- * Renderiza a lista de sugestões da busca no dropdown flutuante
- */
 function renderSugestoesBusca(resultados) {
     const container = document.getElementById('sugestoes-busca');
     if (!container) return;
@@ -723,7 +705,6 @@ function renderSugestoesBusca(resultados) {
         `;
     }).join('');
 
-    // Adiciona eventos de clique em cada item
     container.querySelectorAll('.sugestao-item').forEach(item => {
         item.addEventListener('click', () => {
             const id = parseInt(item.dataset.busId);
@@ -746,11 +727,10 @@ function abrirSelecaoParadaInline(busId) {
         return;
     }
 
-    // Fecha qualquer caixa inline aberta em outro card
     fecharSelecaoParadaInline();
     state.paradaFormBusId = busId;
 
-    const totalParadas = bus.paradas ? bus.paradas.length : 15;
+    const totalParadas = calcularTotalParadas(bus);
     const ultimaParada = totalParadas - 1;
 
     const container = document.getElementById('parada-inline-' + busId);
@@ -759,24 +739,22 @@ function abrirSelecaoParadaInline(busId) {
     container.innerHTML = '<div class="parada-form">' +
         '<div class="parada-form-header">' +
         '<span class="parada-form-title">Parada de espera (0 a ' + ultimaParada + '):</span>' +
-        '<button class="parada-btn-cancel" onclick="fecharSelecaoParadaInline()">✕</button>' +
+        '<button class="parada-btn-cancel" onclick="event.stopPropagation(); fecharSelecaoParadaInline()">✕</button>' +
         '</div>' +
         '<input type="number" id="parada-input-' + busId + '" min="0" max="' + ultimaParada + '" step="1" placeholder="0" autocomplete="off" />' +
         '<div class="parada-form-actions">' +
-        '<button class="parada-btn-confirm" onclick="confirmarSelecaoParadaInline(' + busId + ')">Abrir em Mobile</button>' +
-        '<button class="parada-btn-cancel" onclick="fecharSelecaoParadaInline()">Cancelar</button>' +
+        '<button class="parada-btn-confirm" onclick="event.stopPropagation(); confirmarSelecaoParadaInline(' + busId + ')">Abrir em Mobile</button>' +
+        '<button class="parada-btn-cancel" onclick="event.stopPropagation(); fecharSelecaoParadaInline()">Cancelar</button>' +
         '</div>' +
         '<p id="parada-erro-' + busId + '" class="parada-error"></p>' +
         '</div>';
     container.style.display = 'block';
 
-    // Foco automático no input
     const input = document.getElementById('parada-input-' + busId);
     if (input) {
         input.focus();
     }
 
-    // Enter para confirmar, Esc para cancelar
     container.onkeydown = function(e) {
         if (e.key === 'Enter') {
             e.preventDefault();
@@ -789,7 +767,7 @@ function abrirSelecaoParadaInline(busId) {
 
 /**
  * Confirma a seleção de parada e abre o mobile em nova aba.
- * Valida estritamente: apenas inteiros de 0 até ultimaParada.
+ * Valida: apenas inteiros >= 0. Não há teto máximo rígido.
  */
 function confirmarSelecaoParadaInline(busId) {
     const input = document.getElementById('parada-input-' + busId);
@@ -799,21 +777,16 @@ function confirmarSelecaoParadaInline(busId) {
     if (!input || !erro || !container) return;
 
     const valorStr = input.value.trim();
-    // Validação estrita: apenas dígitos, sem sinal, sem decimais, sem letras
     if (!/^\d+$/.test(valorStr)) {
-        erro.textContent = 'Digite apenas números inteiros (0 a ' + (bus.paradas ? bus.paradas.length - 1 : 14) + ').';
+        erro.textContent = 'Digite apenas números inteiros (0 ou maior).';
         erro.classList.add('visible');
         input.focus();
         return;
     }
 
-    const valor = Number.parseInt(valorStr, 10);
-    const bus = state.buses.find(b => b.id === busId);
-    const totalParadas = bus && bus.paradas ? bus.paradas.length : 15;
-    const ultimaParada = totalParadas - 1;
-
-    if (valor < 0 || valor > ultimaParada) {
-        erro.textContent = 'Parada fora do intervalo válido (0 a ' + ultimaParada + ').';
+    const valor = parseInt(valorStr, 10);
+    if (valor < 0) {
+        erro.textContent = 'Digite um número maior ou igual a zero.';
         erro.classList.add('visible');
         input.focus();
         return;
@@ -821,16 +794,16 @@ function confirmarSelecaoParadaInline(busId) {
 
     erro.classList.remove('visible');
 
-    // Fecha a caixa inline
     container.style.display = 'none';
     state.paradaFormBusId = null;
 
-    // Abre nova aba com o mobile
-    const url = '/mobile.html?id=' + busId + '&paradaUsuario=' + valor;
+    const url = '/mobile.html?id=' + encodeURIComponent(busId) + '&paradaUsuario=' + encodeURIComponent(valor);
     try {
-        window.open(url, '_blank');
+        const novaAba = window.open(url, '_blank');
+        if (!novaAba || novaAba.closed || typeof novaAba.closed === 'undefined') {
+            window.location.href = url;
+        }
     } catch (e) {
-        // Fallback se popup for bloqueado
         window.location.href = url;
     }
 }
@@ -846,36 +819,25 @@ function fecharSelecaoParadaInline() {
     state.paradaFormBusId = null;
 }
 
-
-/**
- * Seleciona um ônibus da busca: fecha dropdown, rola até o card e destaca
- */
 function selecionarOnibus(busId) {
-    // Fecha dropdown
     const container = document.getElementById('sugestoes-busca');
     if (container) {
         container.classList.remove('visible');
         container.innerHTML = '';
     }
 
-    // Limpa o input
     const input = document.getElementById('busca-onibus');
     if (input) input.value = '';
 
-    // Se estiver em outra view, volta para frota
     if (state.currentView !== 'fleet') {
         switchView('fleet');
     }
 
-    // Aguarda renderização e rola até o card
     setTimeout(() => {
         scrollParaOnibus(busId);
     }, 100);
 }
 
-/**
- * Rola a página até o card do ônibus e destaca brevemente
- */
 function scrollParaOnibus(busId) {
     const card = document.querySelector(`.bus-card[data-bus-id="${busId}"]`);
     if (!card) {
@@ -883,17 +845,12 @@ function scrollParaOnibus(busId) {
         return;
     }
 
-    // Remove destaque anterior se houver
     const anterior = document.querySelector('.bus-card.destacado');
     if (anterior) anterior.classList.remove('destacado');
 
-    // Adiciona destaque
     card.classList.add('destacado');
-
-    // Rola suavemente até o card
     card.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 
-    // Remove destaque após 4,5 segundos
     setTimeout(() => {
         card.classList.remove('destacado');
     }, 4500);
@@ -906,24 +863,20 @@ function scrollParaOnibus(busId) {
 function switchView(view) {
     state.currentView = view;
 
-    // Update nav button active states
     document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === view);
     });
 
-    // Hide ALL views first (isolation)
     document.querySelectorAll('.view').forEach(v => {
         v.classList.remove('active');
         v.hidden = true;
     });
 
-    // Show selected view only
     const targetView = document.getElementById('view' + view.charAt(0).toUpperCase() + view.slice(1));
     if (targetView) {
         targetView.classList.add('active');
         targetView.hidden = false;
 
-        // Move focus to the view title for keyboard users
         const viewTitle = targetView.querySelector('h2');
         if (viewTitle) {
             viewTitle.setAttribute('tabindex', '-1');
@@ -931,7 +884,6 @@ function switchView(view) {
         }
     }
 
-    // Render content based on view
     if (view === 'fleet') {
         renderFleetGrid(state.buses);
         renderSummaryStats(state.buses);
@@ -942,9 +894,6 @@ function switchView(view) {
     }
 }
 
-/**
- * Go to home view (fleet)
- */
 function goHome() {
     switchView('fleet');
 }
@@ -953,9 +902,6 @@ function goHome() {
 // Toast Notifications
 // ========================================
 
-/**
- * Show toast notification
- */
 function showToast(type, title, message) {
     const container = elements.toastContainer;
     const id = generateToastId();
@@ -984,13 +930,9 @@ function showToast(type, title, message) {
     toast.querySelector('.toast-close').addEventListener('click', () => removeToast(id));
     container.appendChild(toast);
 
-    // Auto-remove
     setTimeout(() => removeToast(id), CONFIG.TOAST_DURATION);
 }
 
-/**
- * Remove toast by ID
- */
 function removeToast(id) {
     const toast = document.getElementById(id);
     if (toast) {
@@ -999,10 +941,6 @@ function removeToast(id) {
     }
 }
 
-// ========================================
-/**
- * Handle detalhes button click (future use)
- */
 function handleDetalhes(event) {
     const busId = event.currentTarget.dataset.busId;
     state.selectedBusId = busId;
@@ -1014,7 +952,6 @@ function handleDetalhes(event) {
  * Preserva o formulário inline se estiver aberto neste card.
  */
 function renderSingleBusUpdate(bus) {
-    // Não sobrescrever o card se estiver com formulário de parada aberto
     if (state.paradaFormBusId === bus.id) {
         return;
     }
@@ -1029,16 +966,15 @@ function renderSingleBusUpdate(bus) {
     const statusClass = getStatusClass(bus.status);
     const statusText = getStatusText(bus.status);
     const progressWidth = Math.min(percent, 100);
-    const ultimaParada = (bus.paradas ? bus.paradas.length : 15) - 1;
+    const totalParadas = calcularTotalParadas(bus);
+    const ultimaParada = totalParadas - 1;
 
-    // Update status badge
     const statusBadge = card.querySelector('.status-badge');
     if (statusBadge) {
         statusBadge.className = `status-badge ${statusClass}`;
         statusBadge.textContent = statusText;
     }
 
-    // Update damage badge
     let damageBadge = card.querySelector('.damage-badge');
     if (bus.contadorDanosSuperlotacao > 0) {
         if (!damageBadge) {
@@ -1052,27 +988,23 @@ function renderSingleBusUpdate(bus) {
         damageBadge.remove();
     }
 
-    // Update occupancy numbers
     const occupancyCurrent = card.querySelector('.occupancy-current');
     const occupancyMax = card.querySelector('.occupancy-max');
     if (occupancyCurrent) occupancyCurrent.textContent = bus.passageirosAtuais;
     if (occupancyMax) occupancyMax.textContent = bus.capacidadeMaxima;
 
-    // Update percentage badge
     const percentEl = card.querySelector('.occupancy-percent');
     if (percentEl) {
         percentEl.textContent = percent + '%';
         percentEl.className = `occupancy-percent ${status}`;
     }
 
-    // Update progress bar
     const progressBar = card.querySelector('.progress-bar');
     if (progressBar) {
         progressBar.style.width = progressWidth + '%';
         progressBar.className = `progress-bar ${status}`;
     }
 
-    // Update overcrowded badge
     const existingBadge = card.querySelector('.overcrowded-badge');
     if (isOvercrowded && !existingBadge) {
         const badge = document.createElement('span');
@@ -1087,7 +1019,6 @@ function renderSingleBusUpdate(bus) {
         card.classList.remove('overcrowded');
     }
 
-    // Update stops info (base 0: Parada X de ultimaParada)
     const paradaAtual = bus.paradaAtual ? bus.paradaAtual.nome : '—';
     const paradaOrdem = bus.paradaAtual ? bus.paradaAtual.ordem : '—';
     const stopValues = card.querySelectorAll('.stop-value');
@@ -1095,29 +1026,24 @@ function renderSingleBusUpdate(bus) {
         stopValues[0].textContent = paradaAtual + ' (Parada ' + paradaOrdem + ' de ' + ultimaParada + ')';
     }
 
-    // Update repair time info if in repair
     if (bus.status === 'EM_REPARO') {
         updateRepairTimeDisplay(card, bus);
     } else {
-        // Remove repair time display if no longer in repair
         const repairInfo = card.querySelector('.card-repair-info');
         if (repairInfo) repairInfo.remove();
     }
 
-    // Update timestamp
     const timestampValue = card.querySelector('.timestamp-value');
     if (timestampValue) {
         timestampValue.textContent = formatRelativeTime(bus.ultimaAtualizacao);
         timestampValue.dateTime = bus.ultimaAtualizacao;
     }
 
-    // Update progressbar aria
     const progressTrack = card.querySelector('.progress-track');
     if (progressTrack) {
         progressTrack.setAttribute('aria-valuenow', percent);
     }
 
-    // Add/remove em-reparo class
     if (bus.status === 'EM_REPARO') {
         card.classList.add('em-reparo');
     } else {
@@ -1125,17 +1051,12 @@ function renderSingleBusUpdate(bus) {
     }
 }
 
-/**
- * Update repair time display on bus card
- */
 function updateRepairTimeDisplay(card, bus) {
     let repairInfo = card.querySelector('.card-repair-info');
 
     if (!repairInfo) {
-        // Create repair info section if it doesn't exist
         repairInfo = document.createElement('div');
         repairInfo.className = 'card-repair-info';
-        // Insert after card-stops
         const cardStops = card.querySelector('.card-stops');
         if (cardStops) {
             cardStops.insertAdjacentElement('afterend', repairInfo);
@@ -1162,15 +1083,11 @@ function updateRepairTimeDisplay(card, bus) {
     `;
 }
 
-/**
- * Update bus in local state array
- */
 function updateBusInState(updatedBus) {
     const index = state.buses.findIndex(b => b.id === updatedBus.id);
     if (index !== -1) {
         state.buses[index] = updatedBus;
     }
-    // Update summary stats
     renderSummaryStats(state.buses);
 }
 
@@ -1178,20 +1095,12 @@ function updateBusInState(updatedBus) {
 // Polling Logic
 // ========================================
 
-/**
- * Single polling cycle.
- * Se um formulário de parada estiver aberto (paradaFormBusId !== null),
- * não re-renderiza o grid para não destruir o formulário enquanto o usuário digita.
- */
 async function pollOnce() {
     try {
         const buses = await fetchBuses();
         state.buses = buses;
 
         if (state.currentView === 'fleet') {
-            // Não re-renderiza o grid enquanto um formulário de parada estiver aberto,
-            // para não destruir o formulário enquanto o usuário digita.
-            // Apenas atualiza as estatísticas resumidas.
             if (state.paradaFormBusId) {
                 renderSummaryStats(buses);
             } else {
@@ -1204,7 +1113,6 @@ async function pollOnce() {
     } catch (error) {
         console.error('[Monitor] Falha no polling:', error);
 
-        // Distinguir erro de rede de erro HTTP (regra de negócio)
         if (error.message && error.message.startsWith('HTTP')) {
             showConnectionError();
             showToast('error', 'Erro na API', error.message);
@@ -1215,24 +1123,14 @@ async function pollOnce() {
     }
 }
 
-/**
- * Start polling loop
- */
 function startPolling() {
     if (state.isPolling) return;
     state.isPolling = true;
-
-    // Immediate first fetch
     pollOnce();
-
-    // Schedule recurring
     state.pollingTimer = setInterval(pollOnce, CONFIG.POLL_INTERVAL);
     console.log('[Monitor] Polling iniciado (intervalo: 2s)');
 }
 
-/**
- * Stop polling loop
- */
 function stopPolling() {
     if (state.pollingTimer) {
         clearInterval(state.pollingTimer);
@@ -1246,9 +1144,6 @@ function stopPolling() {
 // Initialization
 // ========================================
 
-/**
- * Cache DOM elements
- */
 function cacheElements() {
     Object.entries(CONFIG.SELECTORS).forEach(([key, selector]) => {
         elements[key] = document.querySelector(selector);
@@ -1258,9 +1153,6 @@ function cacheElements() {
     });
 }
 
-/**
- * Show skeleton loaders while first fetch
- */
 function showSkeletons() {
     const grid = elements.fleetGrid;
     if (!grid) return;
@@ -1280,9 +1172,6 @@ function showSkeletons() {
     `).join('');
 }
 
-/**
- * Handle visibility change (pause when tab hidden)
- */
 function handleVisibilityChange() {
     if (document.hidden) {
         stopPolling();
@@ -1291,16 +1180,12 @@ function handleVisibilityChange() {
     }
 }
 
-/**
- * Main init function
- */
 async function init() {
     console.log('[Monitor Catraca] Inicializando...');
 
     cacheElements();
     showSkeletons();
 
-    // Fetch empresas first
     try {
         state.empresas = await fetchEmpresas();
     } catch (error) {
@@ -1309,23 +1194,15 @@ async function init() {
 
     startPolling();
 
-    // Pause polling when tab is not visible
     document.addEventListener('visibilitychange', handleVisibilityChange);
-
-    // Handle page unload
     window.addEventListener('beforeunload', stopPolling);
-
-    // Navigation event listeners
     setupNavigation();
 
-    // Keyboard shortcuts
     document.addEventListener('keydown', (e) => {
-        // R key to force refresh
         if (e.key === 'r' && !e.ctrlKey && !e.metaKey && !e.altKey && e.target.tagName !== 'INPUT') {
             e.preventDefault();
             pollOnce();
         }
-        // Escape to go back to fleet from reports/analytics
         if (e.key === 'Escape' && state.currentView !== 'fleet') {
             switchView('fleet');
         }
@@ -1334,17 +1211,12 @@ async function init() {
     console.log('[Monitor Catraca] Pronto!');
 }
 
-/**
- * Setup navigation event listeners
- */
 function setupNavigation() {
-    // Home button
     const btnHome = document.getElementById('btnHome');
     if (btnHome) {
         btnHome.addEventListener('click', goHome);
     }
 
-    // Nav buttons
     document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.addEventListener('click', () => {
             const view = btn.dataset.view;
@@ -1354,7 +1226,6 @@ function setupNavigation() {
         });
     });
 
-    // Busca de ônibus
     const inputBusca = document.getElementById('busca-onibus');
     if (inputBusca) {
         let debounceTimer = null;
@@ -1375,7 +1246,6 @@ function setupNavigation() {
             }, 300);
         });
 
-        // Fecha dropdown ao clicar fora
         document.addEventListener('click', (e) => {
             const container = document.getElementById('sugestoes-busca');
             const input = document.getElementById('busca-onibus');
@@ -1385,12 +1255,8 @@ function setupNavigation() {
             }
         });
     }
-
 }
 
-/**
- * Render analytics view
- */
 function renderAnalyticsView() {
     const viewAnalytics = document.getElementById('viewAnalytics');
     if (!viewAnalytics) return;
@@ -1416,9 +1282,7 @@ function renderAnalyticsView() {
 
             <section class="paradas-criticas">
                 <h3>Paradas Críticas (Mais Danos)</h3>
-                <div class="paradas-chart" id="paradasChart">
-                    <!-- Gráfico de barras das paradas críticas -->
-                </div>
+                <div class="paradas-chart" id="paradasChart"></div>
             </section>
 
             <section class="trajetos-historico">
@@ -1434,19 +1298,12 @@ function renderAnalyticsView() {
                             <th scope="col">Danos</th>
                         </tr>
                     </thead>
-                    <tbody id="trajetosBody">
-                        <!-- Linhas do histórico -->
-                    </tbody>
+                    <tbody id="trajetosBody"></tbody>
                 </table>
             </section>
         </section>
     `;
 }
-
-
-// ========================================
-// Start Application
-// ========================================
 
 if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
@@ -1454,7 +1311,6 @@ if (document.readyState === 'loading') {
     init();
 }
 
-// Export for debugging (optional)
 window.MonitorCatraca = {
     state,
     pollOnce,
